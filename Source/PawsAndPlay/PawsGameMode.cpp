@@ -127,6 +127,18 @@ void APawsGameMode::RequestFeed()
 		return;
 	}
 
+	// The device enforces these limits anyway; checking first just gives the player a clear answer without a round trip.
+	if (bFeederOnline && IsDailyLimitReached())
+	{
+		Message = FString::Printf(TEXT("Bugünün limiti doldu (%d porsiyon). Kap yarın yeniden açılacak. Puanın korundu."), MaxPerDay);
+		return;
+	}
+	if (bFeederOnline && CooldownLeft() > 0)
+	{
+		Message = FString::Printf(TEXT("Mama kabı dinleniyor: %d sn sonra tekrar dene. Puanın korundu."), CooldownLeft());
+		return;
+	}
+
 	bFeedInFlight = true;
 	Message = TEXT("Mama kabına bağlanılıyor...");
 
@@ -140,6 +152,9 @@ void APawsGameMode::RequestFeed()
 		bFeedInFlight = false;
 		const int32 Code = (bOk && Resp.IsValid()) ? Resp->GetResponseCode() : 0;
 		bFeederOnline = Code != 0;
+		bStatusKnown = true;
+		// 200 and 429 carry the device status, so the HUD updates without waiting for the next poll.
+		const bool bHasStatus = (Code == 200 || Code == 429) && ApplyStatusJson(Resp->GetContentAsString());
 		// Points are only spent once the device confirms; a failed request costs the player nothing.
 		if (Code == 200)
 		{
@@ -148,29 +163,87 @@ void APawsGameMode::RequestFeed()
 			SaveProgress();
 			Message = TEXT("Mama döküldü! Afiyet olsun.");
 		}
+		else if (Code == 429 && bHasStatus && IsDailyLimitReached())
+		{
+			Message = FString::Printf(TEXT("Bugünün limiti doldu (%d porsiyon). Kap yarın yeniden açılacak. Puanın korundu."), MaxPerDay);
+		}
+		else if (Code == 429 && bHasStatus && CooldownLeft() > 0)
+		{
+			Message = FString::Printf(TEXT("Mama kabı dinleniyor: %d sn sonra tekrar dene. Puanın korundu."), CooldownLeft());
+		}
 		else if (Code == 429)
 		{
-			Message = TEXT("Mama kabı dinleniyor (bekleme süresi / günlük limit). Puanın korundu.");
+			Message = TEXT("Mama kabı şu an dinleniyor. Biraz sonra tekrar dene. Puanın korundu.");
 		}
 		else if (Code == 401)
 		{
-			Message = TEXT("Cihaz anahtarı hatalı. Puanın korundu.");
+			Message = TEXT("Cihaz anahtarı hatalı (FeederKey). Puanın korundu.");
 		}
 		else
 		{
-			Message = TEXT("Mama kabına ulaşılamadı. Puanın korundu.");
+			Message = TEXT("Mama kabına ulaşılamadı. Kap açık ve aynı Wi-Fi'da mı? Puanın korundu.");
 		}
-		RefreshStatus();
+		if (!bHasStatus)
+		{
+			RefreshStatus();
+		}
 	});
 	Req->ProcessRequest();
 }
 
+int32 APawsGameMode::CooldownLeft() const
+{
+	return FMath::Max(0, FMath::CeilToInt(CooldownEndsAt - FPlatformTime::Seconds()));
+}
+
+bool APawsGameMode::ApplyStatusJson(const FString& Body)
+{
+	TSharedPtr<FJsonObject> Json;
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Body), Json) || !Json.IsValid())
+	{
+		return false;
+	}
+	PortionsToday = Json->GetIntegerField(TEXT("portionsToday"));
+	MaxPerDay = Json->GetIntegerField(TEXT("maxPerDay"));
+	CooldownEndsAt = FPlatformTime::Seconds() + Json->GetIntegerField(TEXT("cooldownLeft"));
+	return true;
+}
+
+FString APawsGameMode::GetFeederInfo() const
+{
+	if (IsSimulation())
+	{
+		return TEXT("Cihaz: SİMÜLASYON modu\n(donanım bağlı değil)");
+	}
+	if (!bStatusKnown)
+	{
+		return TEXT("Cihaz: bağlanılıyor...");
+	}
+	if (!bFeederOnline)
+	{
+		return TEXT("Cihaz: ÇEVRİMDIŞI\nPuanın güvende, kap açılınca devam");
+	}
+	FString Info = FString::Printf(TEXT("Cihaz: ÇEVRİMİÇİ\nBugün %d / %d porsiyon\n"), PortionsToday, MaxPerDay);
+	if (IsDailyLimitReached())
+	{
+		Info += TEXT("Günlük limit doldu");
+	}
+	else if (CooldownLeft() > 0)
+	{
+		Info += FString::Printf(TEXT("Hazır olmasına: %d sn"), CooldownLeft());
+	}
+	else
+	{
+		Info += TEXT("Mama dökmeye hazır");
+	}
+	return Info;
+}
+
 void APawsGameMode::RefreshStatus()
 {
-	if (FeederUrl.IsEmpty())
+	if (IsSimulation())
 	{
 		bFeederOnline = false;
-		FeederInfo = TEXT("Cihaz: SİMÜLASYON modu");
 		return;
 	}
 
@@ -180,19 +253,9 @@ void APawsGameMode::RefreshStatus()
 	Req->SetTimeout(5.f);
 	Req->OnProcessRequestComplete().BindWeakLambda(this, [this](FHttpRequestPtr, FHttpResponsePtr Resp, bool bOk)
 	{
-		TSharedPtr<FJsonObject> Json;
-		if (!bOk || !Resp.IsValid() || Resp->GetResponseCode() != 200
-			|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Resp->GetContentAsString()), Json) || !Json.IsValid())
-		{
-			bFeederOnline = false;
-			FeederInfo = TEXT("Cihaz: ÇEVRİMDIŞI");
-			return;
-		}
-		bFeederOnline = true;
-		FeederInfo = FString::Printf(TEXT("Cihaz: ÇEVRİMİÇİ\nBugün %d / %d porsiyon\nBekleme: %d sn"),
-			Json->GetIntegerField(TEXT("portionsToday")),
-			Json->GetIntegerField(TEXT("maxPerDay")),
-			Json->GetIntegerField(TEXT("cooldownLeft")));
+		bStatusKnown = true;
+		bFeederOnline = bOk && Resp.IsValid() && Resp->GetResponseCode() == 200
+			&& ApplyStatusJson(Resp->GetContentAsString());
 	});
 	Req->ProcessRequest();
 }

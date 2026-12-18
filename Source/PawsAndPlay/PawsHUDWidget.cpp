@@ -115,8 +115,21 @@ void UPawsHUDWidget::NativeTick(const FGeometry& Geometry, float DeltaTime)
 		? FString::Printf(TEXT("Hazır! [F] ile 1 porsiyon dök  •  Gönderilen: %d"), GM->PortionsSent)
 		: FString::Printf(TEXT("1 porsiyon = %d puan  •  Gönderilen: %d"), Cost, GM->PortionsSent)));
 
-	FeederText->SetText(FText::FromString(GM->FeederInfo));
-	FeederText->SetColorAndOpacity(GM->bFeederOnline || GM->FeederUrl.IsEmpty() ? Green : Red);
+	// Green = can feed now, orange = connecting / waiting / daily limit, red = unreachable.
+	FeederText->SetText(FText::FromString(GM->GetFeederInfo()));
+	FLinearColor FeederColor = Green;
+	if (!GM->IsSimulation())
+	{
+		if (!GM->bStatusKnown || (GM->bFeederOnline && (GM->IsDailyLimitReached() || GM->CooldownLeft() > 0)))
+		{
+			FeederColor = Orange;
+		}
+		else if (!GM->bFeederOnline)
+		{
+			FeederColor = Red;
+		}
+	}
+	FeederText->SetColorAndOpacity(FeederColor);
 	MessageText->SetText(FText::FromString(GM->Message));
 
 	const bool bAd = GM->IsAdPlaying();
