@@ -1,15 +1,40 @@
 ﻿#include "PawsPlayerController.h"
 #include "PawsGameMode.h"
 #include "PawsHUDWidget.h"
+#include "PawsMenuWidget.h"
 #include "Blueprint/UserWidget.h"
 
 void APawsPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
-	if (IsLocalController())
+	if (!IsLocalController())
 	{
-		CreateWidget<UPawsHUDWidget>(this, UPawsHUDWidget::StaticClass())->AddToViewport();
+		return;
 	}
+
+	// The level waits paused behind the start menu until the player presses Oyna.
+	Menu = CreateWidget<UPawsMenuWidget>(this, UPawsMenuWidget::StaticClass());
+	Menu->OnPlay.BindUObject(this, &APawsPlayerController::StartGame);
+	Menu->SetIsFocusable(true);
+	Menu->AddToViewport(10);
+	SetPause(true);
+	FInputModeUIOnly Mode;
+	Mode.SetWidgetToFocus(Menu->TakeWidget());
+	SetInputMode(Mode);
+	SetShowMouseCursor(true);
+}
+
+void APawsPlayerController::StartGame()
+{
+	if (Menu)
+	{
+		Menu->RemoveFromParent();
+		Menu = nullptr;
+	}
+	SetPause(false);
+	SetInputMode(FInputModeGameOnly());
+	SetShowMouseCursor(false);
+	CreateWidget<UPawsHUDWidget>(this, UPawsHUDWidget::StaticClass())->AddToViewport();
 }
 
 void APawsPlayerController::SetupInputComponent()

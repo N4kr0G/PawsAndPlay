@@ -64,6 +64,7 @@ Proje adım adım geliştiriliyor. Aşağıdaki tablo şu anki durumu gösterir.
 |---|---|---|
 | Oyun döngüsü | Mama tanesi toplama, puan, mama dökme | Tamamlandı |
 | Arayüz (HUD) | Puan, ilerleme çubuğu, cihaz durumu, reklam ekranı | Tamamlandı |
+| Başlangıç menüsü | Oyna / Nasıl Oynanır / Çıkış; oyun menü kapanana kadar duraklatılır | Tamamlandı |
 | Simülasyon modu | Donanım olmadan oynanabilir demo | Tamamlandı |
 | ESP32 firmware | `/status` ve `/feed` uçları, bekleme ve günlük limit | Tamamlandı |
 | Donanım montajı | Kap, servo ve porsiyon kalibrasyonu | Planlandı |
@@ -182,7 +183,7 @@ Her hafta iki üyenin her biri kendi hesabıyla en az 2 anlamlı commit gönderi
 | Hafta | Tarih | Gürkan (oyun) | Kaan (donanım) | Hafta sonu çıktısı | Durum |
 |---|---|---|---|---|---|
 | 9 | 16–22 Kas | ✅ Puanların kaydedilmesi; ✅ mama tanesi toplama sesi ve efekti | ESP32'yi ağa bağlayıp `/status` ve `/feed` testi; servo bağlantı şeması | Kart gerçek ağda çalışıyor | Sürüyor (oyun tarafı tamam) |
-| 10 | 23–29 Kas | Başlangıç menüsü ve “nasıl oynanır” ekranı; arayüz okunabilirlik düzeltmeleri | Porsiyon kalibrasyonu (`OPEN_MS`); kap ve kapak montajı | Kap tek porsiyon döküyor | Yapılacak |
+| 10 | 23–29 Kas | ✅ Başlangıç menüsü ve “nasıl oynanır” ekranı; arayüz okunabilirlik düzeltmeleri | Porsiyon kalibrasyonu (`OPEN_MS`); kap ve kapak montajı | Kap tek porsiyon döküyor | Sürüyor (menü tamam) |
 | 11 | 30 Kas–6 Ara | Oyunu gerçek cihaza bağlama; çevrimdışı ve bekleme mesajlarını iyileştirme | Uçtan uca deneme (oyun → servo); çevrimdışı senaryosu testi | Tam döngü gerçek kapla çalışıyor | Yapılacak |
 | 12 | 7–13 Ara | Kullanıcı testi (K1–K3): süre, takılma noktaları; bulguları README'ye yazma | Test sırasında donanım gözlemi; mama sıkışması vb. düzeltmeler | Test bulguları kayıtlı | Yapılacak |
 | 13 | 14–20 Ara | Test bulgularına göre düzeltmeler; sahne ve mama tanesi görsel iyileştirmesi | Donanım düzeltmeleri; kabın son hali ve fotoğrafları | Düzeltmeler tamamlandı | Yapılacak |

@@ -4,7 +4,7 @@
 #include "GameFramework/PlayerController.h"
 #include "PawsPlayerController.generated.h"
 
-// Adds the HUD and the two action keys: E = watch ad, F = feed.
+// Shows the start menu, then the HUD and the two action keys: E = watch ad, F = feed.
 UCLASS()
 class APawsPlayerController : public APlayerController
 {
@@ -17,5 +17,8 @@ protected:
 private:
 	void OnWatchAd();
 	void OnFeed();
+	void StartGame();
 	class APawsGameMode* GM() const;
+
+	UPROPERTY() TObjectPtr<class UPawsMenuWidget> Menu;
 };
