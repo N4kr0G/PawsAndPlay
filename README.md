@@ -112,10 +112,12 @@ Engine\Build\BatchFiles\Build.bat PawsAndPlayEditor Win64 Development -Project="
 
 ### Donanımı Kurma (ESP32)
 
+> Malzeme listesi, montaj, yükleme ve sunum kontrol listesi dahil adım adım rehber: [Docs/Fiziksel_Prototip.md](Docs/Fiziksel_Prototip.md)
+
 1. Servo sinyal → **GPIO13**, servo VCC → 5 V, GND → GND (ESP32 ile ortak).
 2. `Hardware/ESP32Feeder/secrets.example.h` dosyasını `secrets.h` olarak kopyalayıp Wi-Fi bilgilerini ve anahtarı yazın.
 3. Arduino IDE'de *ESP32Servo* kütüphanesini kurun ve `ESP32Feeder.ino`'yu yükleyin.
-4. Seri monitörde cihazın IP adresini görün.
+4. Seri monitörde cihazın IP adresini görün. Aynı ağda `http://paws-feeder.local` adı da çalışır (mDNS).
 5. `OPEN_MS` değerini kalibre edin (bir porsiyonun miktarı buna bağlıdır).
 
 ### Oyunu Cihaza Bağlama
@@ -124,7 +126,8 @@ Engine\Build\BatchFiles\Build.bat PawsAndPlayEditor Win64 Development -Project="
 
 ```ini
 [/Script/PawsAndPlay.PawsGameMode]
-FeederUrl=http://192.168.1.50
+; ya da IP ile: FeederUrl=http://192.168.1.50
+FeederUrl=http://paws-feeder.local
 FeederKey=secrets.h içindeki FEEDER_KEY
 ```
 

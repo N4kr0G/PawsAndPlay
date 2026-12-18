@@ -8,9 +8,11 @@
 
 #include <WiFi.h>
 #include <WebServer.h>
+#include <ESPmDNS.h>
 #include <ESP32Servo.h>
 #include "secrets.h"  // WIFI_SSID, WIFI_PASS, FEEDER_KEY  (secrets.example.h'yi kopyalayin)
 
+const char* MDNS_NAME = "paws-feeder";           // ag adi: http://paws-feeder.local
 const int SERVO_PIN = 13;
 const int CLOSED_ANGLE = 0;
 const int OPEN_ANGLE = 90;
@@ -82,6 +84,12 @@ void setup() {
   }
   Serial.print("\nIP: ");
   Serial.println(WiFi.localIP());  // Bu adresi oyunda FeederUrl olarak yazin
+
+  // Ayni agda IP yerine http://paws-feeder.local de kullanilabilir (IP degisse bile calisir).
+  if (MDNS.begin(MDNS_NAME)) {
+    MDNS.addService("http", "tcp", 80);
+    Serial.printf("Adres: http://%s.local\n", MDNS_NAME);
+  }
 
   const char* headers[] = {"X-Feeder-Key"};
   server.collectHeaders(headers, 1);

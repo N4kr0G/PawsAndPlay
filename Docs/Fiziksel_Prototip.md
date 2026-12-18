@@ -1,0 +1,99 @@
+# Fiziksel Prototip: ESP32 Mama Kabı + Oyun
+
+Hedef: Oyunda 10 puan toplanınca **[F]** ile gerçek bir kaptan bir porsiyon mama düşsün.
+Firmware ve oyun tarafı hazır. Bu belge, kabı kurup oyuna bağlamak için gereken her adımı sırayla verir.
+
+## 1. Malzemeler
+
+| Parça | Not |
+|---|---|
+| ESP32 DevKit (ESP32-WROOM-32) | USB veri kablosu ile (yalnız şarj kablosu çalışmaz) |
+| Servo motor: SG90 ya da MG90S | MG90S metal dişli, mamayı daha iyi iter |
+| 5 V güç | Telefon şarj adaptörü + kesilmiş USB kablosu ya da 5 V adaptör. Servo için ayrı güç daha kararlı |
+| Jumper kablolar (dişi–dişi, erkek–dişi) | 3–6 adet |
+| Hazne | 0,5–1 L plastik şişe ya da kavanoz |
+| Kapak | Karton / ince plastik parça (servo koluna yapışır) |
+| Mama kabı | Küçük kase |
+| Sıcak silikon / bant | Montaj için |
+
+## 2. Bağlantı
+
+```text
+Servo sinyal (turuncu/sarı)  ->  ESP32 GPIO13
+Servo VCC   (kırmızı)        ->  5 V  (ayrı adaptör ya da ESP32 VIN/5V pini)
+Servo GND   (kahverengi)     ->  GND  (ESP32 GND ile ORTAK olmalı)
+```
+
+- Servo ayrı adaptörden besleniyorsa adaptörün GND'si ile ESP32'nin GND'si **mutlaka** birleştirilmeli; yoksa servo titrer ya da hiç dönmez.
+- Servoyu ESP32'nin 3.3 V pinine bağlamayın.
+
+## 3. Montaj (basit düzen)
+
+1. Şişeyi ağzı aşağı bakacak şekilde bir standa sabitleyin (kutu, karton ya da tahta).
+2. Şişe ağzının hemen altına servoyu sabitleyin; servo kolu ağzı kapatacak bir kapak taşısın.
+3. Kapak kapalıyken (0°) ağız kapalı, açıkken (90°) mama akacak şekilde ayarlayın.
+4. Şişenin altına mama kabını koyun.
+
+Açı tersse `ESP32Feeder.ino` içinde `CLOSED_ANGLE` ve `OPEN_ANGLE` değerlerini değiştirin.
+
+## 4. Firmware'i Yükleme
+
+1. `Hardware/ESP32Feeder/secrets.example.h` dosyasını aynı klasöre `secrets.h` adıyla kopyalayın ve doldurun:
+   - `WIFI_SSID`, `WIFI_PASS`: Laptopun bağlı olduğu Wi-Fi (2.4 GHz olmalı; ESP32 5 GHz ağa bağlanamaz).
+   - `FEEDER_KEY`: Uzun rastgele bir anahtar. Oyunda da aynısı yazılacak.
+2. ESP32'yi USB ile laptopa takın.
+3. **Arduino IDE ile:** *ESP32 by Espressif* kart paketi + *ESP32Servo* kütüphanesi → kart: *ESP32 Dev Module* → `ESP32Feeder.ino` → Yükle.
+   **Arduino CLI ile:**
+   ```powershell
+   arduino-cli core install esp32:esp32
+   arduino-cli lib install ESP32Servo
+   arduino-cli board list
+   arduino-cli compile --fqbn esp32:esp32:esp32 Hardware/ESP32Feeder
+   arduino-cli upload  --fqbn esp32:esp32:esp32 -p COM5 Hardware/ESP32Feeder
+   ```
+   (`COM5` yerine `board list` çıktısındaki portu yazın. Yükleme başlamazsa karttaki **BOOT** düğmesini basılı tutun.)
+4. Seri monitör (115200 baud): `IP: 192.168.x.x` ve `Adres: http://paws-feeder.local` satırları görünmeli.
+
+## 5. Cihazı Tek Başına Deneme
+
+- Tarayıcıda `http://paws-feeder.local/status` (ya da `http://<ip>/status`) → `{"portionsToday":0,"maxPerDay":20,"cooldownLeft":0}`
+- Mama dökme:
+  ```powershell
+  curl.exe -X POST -H "X-Feeder-Key: <anahtar>" http://paws-feeder.local/feed
+  ```
+  Servo açılıp kapanmalı. 60 sn dolmadan tekrar → 429.
+
+## 6. Oyunu Kaba Bağlama
+
+Ayarı şu dosyaya yazın (dosya yoksa oluşturun):
+
+- Editörden oynarken: `PawsAndPlay/Saved/Config/WindowsEditor/Game.ini`
+- Paketlenmiş `.exe` ile: `%LOCALAPPDATA%\PawsAndPlay\Saved\Config\Windows\Game.ini`
+
+```ini
+[/Script/PawsAndPlay.PawsGameMode]
+FeederUrl=http://paws-feeder.local
+FeederKey=<secrets.h içindeki FEEDER_KEY>
+```
+
+`.local` adı çözülmezse `FeederUrl=http://<seri monitördeki IP>` yazın. Laptop ve ESP32 **aynı Wi-Fi**'da olmalı.
+
+## 7. Sunum Kontrol Listesi
+
+- [ ] Hazne dolu, kase yerinde, servo güçte.
+- [ ] Seri monitörde IP göründü; tarayıcıda `/status` açılıyor.
+- [ ] Oyunda sağ üst **yeşil** "Cihaz: ÇEVRİMİÇİ".
+- [ ] 10 puan topla → **[F]** → servo açılır, mama düşer, ekranda "MAMA DÖKÜLDÜ!".
+- [ ] Hemen tekrar **[F]** → turuncu geri sayım; puan düşmez.
+- [ ] ESP32'nin fişini çek → kırmızı "ÇEVRİMDIŞI"; puan düşmez.
+- [ ] Yedek: Wi-Fi sorun çıkarırsa `FeederUrl` boş bırakılır → SİMÜLASYON modu + önceden çekilmiş video.
+
+## 8. Sorun Giderme
+
+| Belirti | Çözüm |
+|---|---|
+| Seri monitörde sonsuz `.....` | Wi-Fi adı/şifre yanlış ya da ağ 5 GHz |
+| Oyunda ÇEVRİMDIŞI | Aynı ağda mı? `.local` yerine IP deneyin; okul ağı cihazlar arası trafiği engelliyorsa telefondan hotspot açın |
+| "Cihaz anahtarı hatalı" | `FeederKey` ile `FEEDER_KEY` birebir aynı olmalı |
+| Servo titriyor / ESP32 yeniden başlıyor | Servoya ayrı 5 V verin, GND'leri birleştirin |
+| Çok / az mama | `OPEN_MS` değerini değiştirin (400–800 ms arası deneyin) |
