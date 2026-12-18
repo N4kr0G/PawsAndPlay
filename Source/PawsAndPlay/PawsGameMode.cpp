@@ -56,7 +56,9 @@ void APawsGameMode::SpawnKibble()
 		FHitResult Hit;
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(UGameplayStatics::GetPlayerPawn(this, 0));
-		if (GetWorld()->LineTraceSingleByChannel(Hit, Top, Top - FVector(0, 0, 3000.f), ECC_Visibility, Params))
+		// Skip wall tops and other surfaces the player cannot reach (platforms top out well below this).
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Top, Top - FVector(0, 0, 3000.f), ECC_Visibility, Params)
+			&& Hit.ImpactPoint.Z < SpawnCenter.Z + 250.f)
 		{
 			GetWorld()->SpawnActor<AKibble>(Hit.ImpactPoint + FVector(0, 0, 50.f), FRotator::ZeroRotator);
 			return;

@@ -170,7 +170,8 @@ PawsAndPlay/
 │       ├── PawsMenuWidget.*       # Başlangıç menüsü ve "Nasıl Oynanır"
 │       └── PawsHUDWidget.*        # C++ ile kurulan arayüz
 ├── Tools/
-│   └── mock_feeder.py       # Donanımsız test için sahte mama kabı
+│   ├── mock_feeder.py       # Donanımsız test için sahte mama kabı
+│   └── dress_scene.py       # Haritanın renk, ışık ve dekorunu kuran editör betiği
 ├── PawsAndPlay.uproject
 └── README.md
 ```
@@ -206,7 +207,7 @@ Her hafta iki üyenin her biri kendi hesabıyla en az 2 anlamlı commit gönderi
 | 10 | 23–29 Kas | ✅ Başlangıç menüsü ve “nasıl oynanır” ekranı; arayüz okunabilirlik düzeltmeleri | Porsiyon kalibrasyonu (`OPEN_MS`); kap ve kapak montajı | Kap tek porsiyon döküyor | Sürüyor (menü tamam) |
 | 11 | 30 Kas–6 Ara | Oyunu gerçek cihaza bağlama; ✅ çevrimdışı ve bekleme mesajlarını iyileştirme (sahte cihazla test edildi) | Uçtan uca deneme (oyun → servo); çevrimdışı senaryosu testi | Tam döngü gerçek kapla çalışıyor | Sürüyor (mesajlar tamam) |
 | 12 | 7–13 Ara | Kullanıcı testi (K1–K3): süre, takılma noktaları; bulguları README'ye yazma | Test sırasında donanım gözlemi; mama sıkışması vb. düzeltmeler | Test bulguları kayıtlı | Yapılacak |
-| 13 | 14–20 Ara | Test bulgularına göre düzeltmeler; sahne ve ✅ mama tanesi görsel iyileştirmesi; ✅ “Mama döküldü” ekranı ve büyütülmüş arayüz yazıları | Donanım düzeltmeleri; kabın son hali ve fotoğrafları | Düzeltmeler tamamlandı | Sürüyor |
+| 13 | 14–20 Ara | Test bulgularına göre düzeltmeler; ✅ sahne (mahalle mama noktası teması) ve ✅ mama tanesi görsel iyileştirmesi; ✅ “Mama döküldü” ekranı ve büyütülmüş arayüz yazıları | Donanım düzeltmeleri; kabın son hali ve fotoğrafları | Düzeltmeler tamamlandı | Sürüyor |
 | 14 | 21–27 Ara | Paketlenmiş sürüm (.exe); temiz bilgisayarda kurulum denemesi; final ekran görüntüleri | 60–90 sn gösterim videosu (oyun + dökülen mama) | Final paketi hazır | Yapılacak |
 | 15–16 | 28 Ara–8 Oca | README ve formun son hali, katkı ve YZ beyanları, `v1.0` sürüm etiketi | Sunum provası; donanımın sunuma hazırlanması | Final teslim ve sunum | Yapılacak |
 

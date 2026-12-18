@@ -49,7 +49,7 @@ AKibble::AKibble()
 	Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT("Glow"));
 	Glow->SetupAttachment(Visual);
 	Glow->SetRelativeLocation(FVector(0.f, 0.f, 25.f));
-	Glow->SetIntensity(1500.f);
+	Glow->SetIntensity(600.f);
 	Glow->SetAttenuationRadius(220.f);
 	Glow->SetLightColor(FLinearColor(1.f, 0.6f, 0.25f));
 	Glow->SetCastShadows(false);
