@@ -101,7 +101,7 @@ cd PawsAndPlay
 ### Projeyi Açma
 
 1. `PawsAndPlay.uproject` dosyasına sağ tıklayıp **Generate Visual Studio project files** seçin.
-2. `PawsAndPlay.uproject` dosyasını açın; C++ modülü derlenir.
+2. `PawsAndPlay.uproject` dosyasını açın; C++ modülü derlenir. (Visual Studio 17.9+ ile UE 5.4'ün derlenebilmesi için `Source/MsvcCompat.h` otomatik eklenir.)
 3. **Play**'e basın. Varsayılan olarak simülasyon modunda çalışır.
 
 Komut satırından derlemek için:
@@ -136,6 +136,20 @@ Cihazı test etmek için tarayıcıdan `http://<ip>/status` açın. Mama dökme:
 curl -X POST -H "X-Feeder-Key: <anahtar>" http://<ip>/feed
 ```
 
+### Donanım Olmadan Cihaz Testi
+
+`Tools/mock_feeder.py`, ESP32 ile aynı API'yi sunan sahte bir mama kabıdır (Python 3, ek paket gerekmez). Bekleme süresi, günlük limit ve çevrimdışı durumları donanımsız denenebilir:
+
+```bash
+python Tools/mock_feeder.py --key test                       # hazır kap
+python Tools/mock_feeder.py --key test --cooldown-left 40    # 40 sn beklemede
+python Tools/mock_feeder.py --key test --today 20            # günlük limit dolu
+```
+
+`Game.ini` içinde `FeederUrl=http://127.0.0.1:8099` ve `FeederKey=test` yazın. Sunucu kapalıyken oyun **ÇEVRİMDIŞI** gösterir.
+
+Test için komut satırı seçenekleri: `-skipmenu` menüyü atlar, `-shotafter=N` N saniye sonra arayüzle birlikte ekran görüntüsü alır (`Saved/Screenshots`).
+
 ## Depo Yapısı
 
 ```text
@@ -149,8 +163,11 @@ PawsAndPlay/
 │   └── PawsAndPlay/
 │       ├── PawsGameMode.*         # Puan, reklam, cihaz HTTP istekleri
 │       ├── Kibble.*               # Toplanabilir mama tanesi
-│       ├── PawsPlayerController.* # E / F tuşları, HUD oluşturma
+│       ├── PawsPlayerController.* # Menü, E / F tuşları, HUD oluşturma
+│       ├── PawsMenuWidget.*       # Başlangıç menüsü ve "Nasıl Oynanır"
 │       └── PawsHUDWidget.*        # C++ ile kurulan arayüz
+├── Tools/
+│   └── mock_feeder.py       # Donanımsız test için sahte mama kabı
 ├── PawsAndPlay.uproject
 └── README.md
 ```
@@ -184,7 +201,7 @@ Her hafta iki üyenin her biri kendi hesabıyla en az 2 anlamlı commit gönderi
 |---|---|---|---|---|---|
 | 9 | 16–22 Kas | ✅ Puanların kaydedilmesi; ✅ mama tanesi toplama sesi ve efekti | ESP32'yi ağa bağlayıp `/status` ve `/feed` testi; servo bağlantı şeması | Kart gerçek ağda çalışıyor | Sürüyor (oyun tarafı tamam) |
 | 10 | 23–29 Kas | ✅ Başlangıç menüsü ve “nasıl oynanır” ekranı; arayüz okunabilirlik düzeltmeleri | Porsiyon kalibrasyonu (`OPEN_MS`); kap ve kapak montajı | Kap tek porsiyon döküyor | Sürüyor (menü tamam) |
-| 11 | 30 Kas–6 Ara | Oyunu gerçek cihaza bağlama; çevrimdışı ve bekleme mesajlarını iyileştirme | Uçtan uca deneme (oyun → servo); çevrimdışı senaryosu testi | Tam döngü gerçek kapla çalışıyor | Yapılacak |
+| 11 | 30 Kas–6 Ara | Oyunu gerçek cihaza bağlama; ✅ çevrimdışı ve bekleme mesajlarını iyileştirme (sahte cihazla test edildi) | Uçtan uca deneme (oyun → servo); çevrimdışı senaryosu testi | Tam döngü gerçek kapla çalışıyor | Sürüyor (mesajlar tamam) |
 | 12 | 7–13 Ara | Kullanıcı testi (K1–K3): süre, takılma noktaları; bulguları README'ye yazma | Test sırasında donanım gözlemi; mama sıkışması vb. düzeltmeler | Test bulguları kayıtlı | Yapılacak |
 | 13 | 14–20 Ara | Test bulgularına göre düzeltmeler; sahne ve mama tanesi görsel iyileştirmesi | Donanım düzeltmeleri; kabın son hali ve fotoğrafları | Düzeltmeler tamamlandı | Yapılacak |
 | 14 | 21–27 Ara | Paketlenmiş sürüm (.exe); temiz bilgisayarda kurulum denemesi; final ekran görüntüleri | 60–90 sn gösterim videosu (oyun + dökülen mama) | Final paketi hazır | Yapılacak |
