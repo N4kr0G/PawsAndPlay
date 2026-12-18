@@ -12,8 +12,23 @@ void APawsPlayerController::BeginPlay()
 		return;
 	}
 
+	// Test helpers: -shotafter=N saves a screenshot with UI after N real seconds (Saved/Screenshots);
+	// -skipmenu goes straight into play.
+	float ShotAfter = 0.f;
+	if (FParse::Value(FCommandLine::Get(), TEXT("shotafter="), ShotAfter) && ShotAfter > 0.f)
+	{
+		FTimerHandle ShotTimer;
+		FTimerDelegate Shot = FTimerDelegate::CreateWeakLambda(this, [this]() { ConsoleCommand(TEXT("shot showui")); });
+		GetWorldTimerManager().SetTimer(ShotTimer, Shot, ShotAfter, false);
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("skipmenu")))
+	{
+		StartGame();
+		return;
+	}
+
 	// The level waits paused behind the start menu until the player presses Oyna.
-	Menu = CreateWidget<UPawsMenuWidget>(this, UPawsMenuWidget::StaticClass());
+	Menu =CreateWidget<UPawsMenuWidget>(this, UPawsMenuWidget::StaticClass());
 	Menu->OnPlay.BindUObject(this, &APawsPlayerController::StartGame);
 	Menu->SetIsFocusable(true);
 	Menu->AddToViewport(10);
