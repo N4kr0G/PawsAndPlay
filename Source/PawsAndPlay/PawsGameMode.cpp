@@ -123,6 +123,7 @@ void APawsGameMode::RequestFeed()
 		Points -= PointsPerPortion;
 		++PortionsSent;
 		SaveProgress();
+		LastFeedAt = FPlatformTime::Seconds();
 		Message = TEXT("[SİMÜLASYON] Mama döküldü! Afiyet olsun.");
 		return;
 	}
@@ -161,6 +162,7 @@ void APawsGameMode::RequestFeed()
 			Points -= PointsPerPortion;
 			++PortionsSent;
 			SaveProgress();
+			LastFeedAt = FPlatformTime::Seconds();
 			Message = TEXT("Mama döküldü! Afiyet olsun.");
 		}
 		else if (Code == 429 && bHasStatus && IsDailyLimitReached())

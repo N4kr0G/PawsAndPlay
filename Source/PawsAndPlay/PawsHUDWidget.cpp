@@ -49,12 +49,12 @@ TSharedRef<SWidget> UPawsHUDWidget::RebuildWidget()
 		UTextBlock* Title = MakeText(26, Orange);
 		Title->SetText(FText::FromString(TEXT("PAWS & PLAY")));
 		Score->AddChildToVerticalBox(Title);
-		PointsText = MakeText(20, Cream);
+		PointsText = MakeText(24, Cream);
 		Score->AddChildToVerticalBox(PointsText);
 		PortionBar = WidgetTree->ConstructWidget<UProgressBar>();
 		PortionBar->SetFillColorAndOpacity(Orange);
 		Score->AddChildToVerticalBox(PortionBar)->SetPadding(FMargin(0.f, 6.f));
-		PortionText = MakeText(14, Cream);
+		PortionText = MakeText(16, Cream);
 		Score->AddChildToVerticalBox(PortionText);
 		UCanvasPanelSlot* S = Root->AddChildToCanvas(MakePanel(Score));
 		S->SetPosition(FVector2D(24.f, 24.f));
@@ -62,7 +62,7 @@ TSharedRef<SWidget> UPawsHUDWidget::RebuildWidget()
 		PortionBar->SetRenderTransform(FWidgetTransform(FVector2D::ZeroVector, FVector2D(1.f, 1.6f), FVector2D::ZeroVector, 0.f));
 
 		// Top-right: remote device status (out-of-game data)
-		FeederText = MakeText(16, Cream);
+		FeederText = MakeText(18, Cream);
 		S = Root->AddChildToCanvas(MakePanel(FeederText));
 		S->SetAnchors(FAnchors(1.f, 0.f));
 		S->SetAlignment(FVector2D(1.f, 0.f));
@@ -71,7 +71,7 @@ TSharedRef<SWidget> UPawsHUDWidget::RebuildWidget()
 
 		// Bottom-center: action hints + last feedback
 		UVerticalBox* Bottom = WidgetTree->ConstructWidget<UVerticalBox>();
-		MessageText = MakeText(18, Cream);
+		MessageText = MakeText(21, Cream);
 		MessageText->SetJustification(ETextJustify::Center);
 		Bottom->AddChildToVerticalBox(MessageText)->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
 		UTextBlock* Hints = MakeText(16, Orange);
@@ -82,6 +82,24 @@ TSharedRef<SWidget> UPawsHUDWidget::RebuildWidget()
 		S->SetAnchors(FAnchors(0.5f, 1.f));
 		S->SetAlignment(FVector2D(0.5f, 1.f));
 		S->SetPosition(FVector2D(0.f, -24.f));
+		S->SetAutoSize(true);
+
+		// Center banner after a successful portion: the moment the game turns into real food.
+		UVerticalBox* Fed = WidgetTree->ConstructWidget<UVerticalBox>();
+		UTextBlock* FedTitle = MakeText(48, Green);
+		FedTitle->SetJustification(ETextJustify::Center);
+		FedTitle->SetText(FText::FromString(TEXT("MAMA DÖKÜLDÜ!")));
+		Fed->AddChildToVerticalBox(FedTitle);
+		UTextBlock* FedSub = MakeText(22, Cream);
+		FedSub->SetJustification(ETextJustify::Center);
+		FedSub->SetText(FText::FromString(TEXT("Bir patili şimdi karnını doyuruyor. Teşekkürler!")));
+		Fed->AddChildToVerticalBox(FedSub)->SetPadding(FMargin(0.f, 6.f, 0.f, 0.f));
+		FedBanner = MakePanel(Fed, 0.75f);
+		FedBanner->SetPadding(FMargin(40.f, 24.f));
+		FedBanner->SetVisibility(ESlateVisibility::Collapsed);
+		S = Root->AddChildToCanvas(FedBanner);
+		S->SetAnchors(FAnchors(0.5f, 0.3f));
+		S->SetAlignment(FVector2D(0.5f, 0.5f));
 		S->SetAutoSize(true);
 
 		// Full-screen ad overlay
@@ -131,6 +149,18 @@ void UPawsHUDWidget::NativeTick(const FGeometry& Geometry, float DeltaTime)
 	}
 	FeederText->SetColorAndOpacity(FeederColor);
 	MessageText->SetText(FText::FromString(GM->Message));
+
+	// Banner holds for 2.5 s, then fades out over 0.5 s.
+	const double SinceFeed = FPlatformTime::Seconds() - GM->LastFeedAt;
+	if (SinceFeed < 3.0)
+	{
+		FedBanner->SetVisibility(ESlateVisibility::HitTestInvisible);
+		FedBanner->SetRenderOpacity(FMath::Clamp(float((3.0 - SinceFeed) / 0.5), 0.f, 1.f));
+	}
+	else
+	{
+		FedBanner->SetVisibility(ESlateVisibility::Collapsed);
+	}
 
 	const bool bAd = GM->IsAdPlaying();
 	AdOverlay->SetVisibility(bAd ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);

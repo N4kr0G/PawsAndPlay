@@ -47,6 +47,7 @@ public:
 	int32 PortionsToday = 0;
 	int32 MaxPerDay = 0;
 	FString Message;     // last action feedback
+	double LastFeedAt = -1000.0; // FPlatformTime::Seconds() of the last dispensed portion (drives the HUD banner)
 
 private:
 	void OnAdFinished();

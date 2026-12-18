@@ -29,4 +29,5 @@ private:
 	UPROPERTY() TObjectPtr<UTextBlock> MessageText;
 	UPROPERTY() TObjectPtr<UBorder> AdOverlay;
 	UPROPERTY() TObjectPtr<UTextBlock> AdText;
+	UPROPERTY() TObjectPtr<UBorder> FedBanner; // shown for a few seconds after a portion is dispensed
 };
