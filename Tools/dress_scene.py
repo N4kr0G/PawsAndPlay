@@ -177,6 +177,45 @@ def dress(actors_sub, actors, mats):
     for i, (x, y) in enumerate([(2780, 400), (2780, 3000), (250, 3050), (2700, 1700)]):
         spawn_mesh(actors_sub, f"Rock{i}", rock, (x, y, 0), i * 77, (0.5, 0.5, 0.5))
 
+    park_set(actors_sub, ahead, face_player)
+
+
+ART = "/Game/PawsAndPlay/Meshes"
+
+
+def park_set(actors_sub, ahead, face_player):
+    """Blender-made park props (Tools/blender/make_assets.py) and the strays waiting at the feeder."""
+    if not unreal.EditorAssetLibrary.does_asset_exist(f"{ART}/SM_ParkTree"):
+        log.append("park set skipped: run Tools/import_art.py first")
+        return
+
+    def prop(label, mesh, loc, yaw=0.0, scale=1.0):
+        return spawn_mesh(actors_sub, label, f"{ART}/{mesh}", loc, yaw, (scale, scale, scale))
+
+    for i, (x, y) in enumerate([(400, 520), (2640, 460), (420, 2980), (2450, 3120), (520, 1750)]):
+        prop(f"Tree{i}", "SM_ParkTree", (x, y, 0), i * 53.0, 1.0 + 0.12 * (i % 3))
+    prop("Bench0", "SM_ParkBench", (1000, 380, 0), 90.0)
+    prop("Bench1", "SM_ParkBench", (380, 1350, 0), 0.0)
+    prop("TrashBin0", "SM_TrashBin", (1180, 360, 0))
+    for i, (x, y, yaw) in enumerate([(700, 700, 45.0), (700, 2650, -45.0), (1560, 1150, 0.0)]):
+        prop(f"Lamp{i}", "SM_StreetLamp", (x, y, 0), yaw)
+    prop("CatHouse0", "SM_CatHouse", (2760, 1120, 0), 180.0)
+    prop("CatHouse1", "SM_CatHouse", (2760, 1480, 0), 180.0)
+
+    # Strays gathered around the feeder bowl, looking back towards the player's spawn.
+    bowl = ahead(820, 250, 0)
+    prop("WaterBowl0", "SM_WaterBowl", (bowl[0] - 40, bowl[1] + 130, 0))
+    animal_cls = unreal.load_class(None, "/Script/PawsAndPlay.StrayAnimal")
+    strays = [("SM_StrayCat_Ginger", 60, -110, -25), ("SM_StrayCat_Grey", -10, 150, 20),
+              ("SM_StrayDog", -150, -20, 0), ("SM_StrayCat_Grey", 900, -150, 10)]
+    for i, (mesh, dx, dy, dyaw) in enumerate(strays):
+        a = actors_sub.spawn_actor_from_class(animal_cls, unreal.Vector(bowl[0] + dx, bowl[1] + dy, 0),
+                                              rot(face_player + dyaw))
+        a.set_actor_label(f"Stray{i}_{mesh[3:]}")
+        a.tags = [TAG]
+        a.get_editor_property("mesh").set_static_mesh(unreal.load_asset(f"{ART}/{mesh}"))
+    log.append("park set placed")
+
 
 def retitle_template_text(actors):
     for a in actors:

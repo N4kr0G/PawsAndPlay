@@ -2,6 +2,8 @@
 #include "PawsGameMode.h"
 #include "PawsHUDWidget.h"
 #include "PawsMenuWidget.h"
+#include "PawsVolunteerOutfit.h"
+#include "GameFramework/Character.h"
 #include "Blueprint/UserWidget.h"
 
 void APawsPlayerController::BeginPlay()
@@ -52,6 +54,12 @@ void APawsPlayerController::BeginPlay()
 	Mode.SetWidgetToFocus(Menu->TakeWidget());
 	SetInputMode(Mode);
 	SetShowMouseCursor(true);
+}
+
+void APawsPlayerController::OnPossess(APawn* InPawn)
+{
+	Super::OnPossess(InPawn);
+	UPawsVolunteerOutfit::Apply(Cast<ACharacter>(InPawn));
 }
 
 void APawsPlayerController::StartGame()

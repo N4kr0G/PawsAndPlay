@@ -12,6 +12,7 @@ class APawsPlayerController : public APlayerController
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void OnPossess(APawn* InPawn) override;
 	virtual void SetupInputComponent() override;
 
 private:

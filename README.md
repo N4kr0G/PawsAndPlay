@@ -153,6 +153,18 @@ python Tools/mock_feeder.py --key test --today 20            # günlük limit do
 
 Test için komut satırı seçenekleri: `-skipmenu` menüyü atlar, `-shotafter=N` N saniye sonra arayüzle birlikte ekran görüntüsü alır (`Saved/Screenshots`), `-demofeed=N` N saniye sonra bir porsiyonluk puan verip **[F]**'ye basar.
 
+## Sanat Varlıkları (Blender → Unreal)
+
+Karakter bir **mama gönüllüsü**: şablon karakter turuncu-lacivert renklerle, patili şapka ve mama çantasıyla giydirilir (animasyonlar aynen kalır). Harita bir mahalle parkıdır: ağaçlar, banklar, sokak lambaları, kedi evleri, su kabı ve mama noktasında bekleyen kedi ve köpekler. Hayvanlar nefes alır ve oyuncu yaklaşınca ona döner. Tüm modeller betikle üretilir ve yeniden kurulabilir:
+
+```bash
+blender -b --factory-startup -P Tools/blender/make_assets.py -- Art
+UnrealEditor-Cmd.exe PawsAndPlay.uproject -run=pythonscript -script="<yol>/Tools/import_art.py" -unattended -nullrhi
+UnrealEditor-Cmd.exe PawsAndPlay.uproject -run=pythonscript -script="<yol>/Tools/dress_scene.py" -unattended -nullrhi
+```
+
+Şapka ve çantanın konumu `Config/DefaultGame.ini` içindeki `[/Script/PawsAndPlay.PawsVolunteerOutfit]` bölümünden ayarlanır.
+
 ## Depo Yapısı
 
 ```text
@@ -168,8 +180,13 @@ PawsAndPlay/
 │       ├── Kibble.*               # Toplanabilir mama tanesi
 │       ├── PawsPlayerController.* # Menü, E / F tuşları, HUD oluşturma
 │       ├── PawsMenuWidget.*       # Başlangıç menüsü ve "Nasıl Oynanır"
-│       └── PawsHUDWidget.*        # C++ ile kurulan arayüz
+│       ├── PawsHUDWidget.*        # C++ ile kurulan arayüz
+│       ├── PawsVolunteerOutfit.*  # Karakteri gönüllü kıyafetiyle giydirir
+│       └── StrayAnimal.*          # Mama noktasında bekleyen, oyuncuya bakan hayvanlar
+├── Art/                     # Blender'da üretilen modeller (FBX + PawsAssets.blend)
 ├── Tools/
+│   ├── blender/make_assets.py # Gönüllü kıyafeti, park seti ve hayvan modelleri (Blender)
+│   ├── import_art.py        # FBX'leri Unreal'a aktarır, materyalleri kurar
 │   ├── mock_feeder.py       # Donanımsız test için sahte mama kabı
 │   └── dress_scene.py       # Haritanın renk, ışık ve dekorunu kuran editör betiği
 ├── PawsAndPlay.uproject
