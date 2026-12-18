@@ -21,6 +21,21 @@ void APawsPlayerController::BeginPlay()
 		FTimerDelegate Shot = FTimerDelegate::CreateWeakLambda(this, [this]() { ConsoleCommand(TEXT("shot showui")); });
 		GetWorldTimerManager().SetTimer(ShotTimer, Shot, ShotAfter, false);
 	}
+	// -demofeed=N: after N s, grant one portion's points and press [F] (tests the feed path without a keyboard).
+	float DemoFeedAfter = 0.f;
+	if (FParse::Value(FCommandLine::Get(), TEXT("demofeed="), DemoFeedAfter) && DemoFeedAfter > 0.f)
+	{
+		FTimerHandle FeedTimer;
+		FTimerDelegate Feed = FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			if (APawsGameMode* G = GM())
+			{
+				G->AddPoints(G->PointsPerPortion);
+				G->RequestFeed();
+			}
+		});
+		GetWorldTimerManager().SetTimer(FeedTimer, Feed, DemoFeedAfter, false);
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("skipmenu")))
 	{
 		StartGame();
