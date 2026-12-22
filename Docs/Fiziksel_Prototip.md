@@ -27,7 +27,31 @@ Servo GND   (kahverengi)     ->  GND  (ESP32 GND ile ORTAK olmalı)
 - Servo ayrı adaptörden besleniyorsa adaptörün GND'si ile ESP32'nin GND'si **mutlaka** birleştirilmeli; yoksa servo titrer ya da hiç dönmez.
 - Servoyu ESP32'nin 3.3 V pinine bağlamayın.
 
-## 3. Montaj (basit düzen)
+## 3. Montaj
+
+### 3a. 3D baskı gövde (önerilen)
+
+Parçalar `Hardware/Enclosure/` klasöründe. Kaynak dosya `PawsAndPlay_Feeder.blend`; kapak açılma animasyonu kare 1–60 arasındadır. Ölçüler mm'dir ve STL'ler baskı yönünde kaydedilmiştir.
+
+| Dosya | Parça | Ölçü (mm) | Baskı yönü |
+|---|---|---|---|
+| `Govde_Stand.stl` | Gövde: üst tabla, yan/arka duvar, servo yuvası | 110×110×95 | Tabla tabanda (ters) |
+| `Hazne_Hopper.stl` | Huni şeklinde hazne ve oluk | 90×90×116 | Dik, oluk tabanda |
+| `Kapak_Lid.stl` | Hazne kapağı | 94×94×10,5 | Düz yüz tabanda |
+| `Klape_Flap.stl` | Servo koluna vidalanan klape | 52×32×3 | Düz |
+| `Kase_Bowl.stl` | Mama kabı | Ø80×30 | Dik |
+
+Önerilen ayar: PLA, 0,2 mm katman, %20 dolgu, destek gerekmez (hazne eğimi 41°).
+
+1. Hazneyi gövdenin üst tablasına oturtun; oluk tabladaki 30 mm'lik delikten aşağı iner.
+2. Servoyu tablanın altındaki yuvaya **mili aşağı bakacak şekilde** aşağıdan takın, iki vidayla sabitleyin. Kablo yuvanın yanındaki yarıktan çıkar.
+3. Servo kolunu mile takın, klapeyi kola vidalayın. Kapalıyken (0°) klape oluğu alttan kapatmalı; açıkken (90°) öne döner ve mama kaba düşer.
+4. ESP32'yi arka duvara çift taraflı bantla yapıştırın; USB kablosu arka duvardaki delikten çıkar.
+5. Kabı oluğun altına, önden yerleştirin.
+
+Servo yuvası SG90/MG90S standart ölçülerine göredir (gövde 22,8×12,2 mm, vida aralığı 27,8 mm). Basmadan önce kendi servonuzu kumpasla ölçün. Klape oluğa değmiyorsa ya da sürtüyorsa servo kolu ile klape arasına pul koyarak yüksekliği ayarlayın.
+
+### 3b. Şişeyle basit düzen (yazıcı yoksa)
 
 1. Şişeyi ağzı aşağı bakacak şekilde bir standa sabitleyin (kutu, karton ya da tahta).
 2. Şişe ağzının hemen altına servoyu sabitleyin; servo kolu ağzı kapatacak bir kapak taşısın.
