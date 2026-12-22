@@ -2,7 +2,7 @@
 
 Oyun oynayarak uzaktaki gerçek bir otomatik mama kabından sokak hayvanlarına mama döken Unreal Engine 5 prototipi.
 
-> **Proje durumu:** Prototip / Geliştirme aşamasında  
+> **Proje durumu:** Final teslim hazırlığı (v1.0 adayı)  
 > **Hedef platform:** Windows PC + ESP32 tabanlı mama kabı  
 > **Motor:** Unreal Engine 5.4 (C++)
 
@@ -67,7 +67,10 @@ Proje adım adım geliştiriliyor. Aşağıdaki tablo şu anki durumu gösterir.
 | Başlangıç menüsü | Oyna / Nasıl Oynanır / Çıkış; oyun menü kapanana kadar duraklatılır | Tamamlandı |
 | Simülasyon modu | Donanım olmadan oynanabilir demo | Tamamlandı |
 | ESP32 firmware | `/status` ve `/feed` uçları, bekleme ve günlük limit | Tamamlandı |
-| Donanım montajı | Kap, servo ve porsiyon kalibrasyonu | Planlandı |
+| Gönüllü karakter ve park | Blender'da üretilen kıyafet, park seti, kedi ve köpekler | Tamamlandı |
+| Paketlenmiş sürüm | Windows Shipping `.exe` (simülasyon modunda çalışır) | Tamamlandı |
+| 3D baskı gövde | Hazne, kapak, servo klapesi, gövde ve kase (STL) | Tasarlandı, basılacak |
+| Donanım montajı | Kap, servo ve porsiyon kalibrasyonu | Sürüyor |
 | Kullanıcı testi | En az 3 kullanıcı ile test ve düzeltmeler | Planlandı |
 | Gerçek reklam | Simüle reklam yerine reklam SDK'sı | Planlandı |
 | Uzak erişim | Farklı ağlardan cihaza bağlanma | Planlandı |
@@ -81,6 +84,8 @@ Proje adım adım geliştiriliyor. Aşağıdaki tablo şu anki durumu gösterir.
 | ESP32 DevKit (Arduino) | Mama kabındaki Wi-Fi HTTP sunucusu |
 | SG90 / MG90S servo | Mama kapağını açıp kapatma |
 | ESP32Servo kütüphanesi | Servo kontrolü |
+| Blender 5.3 + Python | Karakter kıyafeti, park seti ve mama kabı gövdesinin betikle modellenmesi |
+| 3D yazıcı (PLA) | Mama kabı gövdesinin basılması |
 
 ## Başlangıç
 
@@ -97,6 +102,18 @@ Proje adım adım geliştiriliyor. Aşağıdaki tablo şu anki durumu gösterir.
 git clone https://github.com/N4kr0G/PawsAndPlay.git
 cd PawsAndPlay
 ```
+
+### Hazır Sürümü Çalıştırma
+
+Derleme gerekmez: paketlenmiş klasördeki `PawsAndPlay.exe` dosyasını açın. Oyun varsayılan olarak **SİMÜLASYON** modunda başlar. Cihaza bağlamak için [Oyunu Cihaza Bağlama](#oyunu-cihaza-bağlama) bölümündeki ayarı `Saved/Config/Windows/Game.ini` dosyasına yazın.
+
+Paketi yeniden üretmek için:
+
+```bash
+Engine\Build\BatchFiles\RunUAT.bat BuildCookRun -project="<yol>\PawsAndPlay.uproject" -platform=Win64 -clientconfig=Shipping -build -cook -stage -pak -archive -archivedirectory="<çıktı klasörü>" "-UbtArgs=-MaxParallelActions=2"
+```
+
+> `-MaxParallelActions=2`, 16 GB RAM'li bilgisayarlarda derleyicinin bellek yetersizliği (C1076/C3859) hatasını önler.
 
 ### Projeyi Açma
 
@@ -171,9 +188,10 @@ UnrealEditor-Cmd.exe PawsAndPlay.uproject -run=pythonscript -script="<yol>/Tools
 PawsAndPlay/
 ├── Config/                  # Oyun ayarları (puan, porsiyon, reklam)
 ├── Content/                 # Harita, karakter ve materyaller
-├── Docs/                    # Proje formu (docx + pdf), ekran görüntüleri
+├── Docs/                    # Proje formu, fiziksel prototip rehberi, final teslim listesi, ekran görüntüleri
 ├── Hardware/
-│   └── ESP32Feeder/         # ESP32 firmware'i
+│   ├── ESP32Feeder/         # ESP32 firmware'i
+│   └── Enclosure/           # 3D baskı mama kabı (STL + Blender dosyası)
 ├── Source/
 │   └── PawsAndPlay/
 │       ├── PawsGameMode.*         # Puan, reklam, cihaz HTTP istekleri
@@ -199,10 +217,15 @@ PawsAndPlay/
 - [x] Çekirdek döngü, veri akışı ve HTTP API tasarımı.
 - [x] C++ oyun döngüsü, arayüz ve simülasyon modu.
 - [x] ESP32 firmware'i (bekleme ve günlük limit).
-- [ ] Kap ve servo montajı, porsiyon kalibrasyonu.
+- [x] Mahalle parkı teması, gönüllü karakter ve hayvan modelleri (Blender).
+- [x] Paketlenmiş Windows sürümü (`.exe`).
+- [x] 3D baskı mama kabı gövdesi tasarımı (STL).
+- [ ] Gövdenin basılması, servo montajı ve porsiyon kalibrasyonu.
 - [ ] Gerçek cihazla uçtan uca deneme.
 - [ ] En az 3 kullanıcı ile test ve düzeltmeler.
-- [ ] Paketlenmiş sürüm, ekran görüntüleri ve tanıtım videosu.
+- [ ] Tanıtım videosu, formun son hali ve `v1.0` etiketi.
+
+Final teslim kontrol listesi: [Docs/Final_Teslim.md](Docs/Final_Teslim.md)
 
 Donanım görevlerinin adım adım listesi: [Docs/Kaan_Gorevleri.md](Docs/Kaan_Gorevleri.md)
 
@@ -212,7 +235,7 @@ Donanım görevlerinin adım adım listesi: [Docs/Kaan_Gorevleri.md](Docs/Kaan_G
 | Tasarım | Gürkan, Kaan | Tamamlandı |
 | İlk prototip | Gürkan (oyun), Kaan (donanım) | Tamamlandı (ara değerlendirme: `12ddd1b`) |
 | Üretim ve test | Kaan (donanım), Gürkan (oyun) | Sürüyor |
-| Final | Gürkan, Kaan | Yapılacak |
+| Final | Gürkan, Kaan | Sürüyor |
 
 ### Finale Kadar Haftalık Plan
 
@@ -224,8 +247,8 @@ Her hafta iki üyenin her biri kendi hesabıyla en az 2 anlamlı commit gönderi
 | 10 | 23–29 Kas | ✅ Başlangıç menüsü ve “nasıl oynanır” ekranı; arayüz okunabilirlik düzeltmeleri | Porsiyon kalibrasyonu (`OPEN_MS`); kap ve kapak montajı | Kap tek porsiyon döküyor | Sürüyor (menü tamam) |
 | 11 | 30 Kas–6 Ara | Oyunu gerçek cihaza bağlama; ✅ çevrimdışı ve bekleme mesajlarını iyileştirme (sahte cihazla test edildi) | Uçtan uca deneme (oyun → servo); çevrimdışı senaryosu testi | Tam döngü gerçek kapla çalışıyor | Sürüyor (mesajlar tamam) |
 | 12 | 7–13 Ara | Kullanıcı testi (K1–K3): süre, takılma noktaları; bulguları README'ye yazma | Test sırasında donanım gözlemi; mama sıkışması vb. düzeltmeler | Test bulguları kayıtlı | Yapılacak |
-| 13 | 14–20 Ara | Test bulgularına göre düzeltmeler; ✅ sahne (mahalle mama noktası teması) ve ✅ mama tanesi görsel iyileştirmesi; ✅ “Mama döküldü” ekranı ve büyütülmüş arayüz yazıları | Donanım düzeltmeleri; kabın son hali ve fotoğrafları | Düzeltmeler tamamlandı | Sürüyor |
-| 14 | 21–27 Ara | Paketlenmiş sürüm (.exe); temiz bilgisayarda kurulum denemesi; final ekran görüntüleri | 60–90 sn gösterim videosu (oyun + dökülen mama) | Final paketi hazır | Yapılacak |
+| 13 | 14–20 Ara | Test bulgularına göre düzeltmeler; ✅ sahne (mahalle mama noktası teması) ve ✅ mama tanesi görsel iyileştirmesi; ✅ “Mama döküldü” ekranı ve büyütülmüş arayüz yazıları; ✅ gönüllü karakter ve park seti | Donanım düzeltmeleri; ✅ 3D baskı gövde tasarımı; kabın son hali ve fotoğrafları | Düzeltmeler tamamlandı | Sürüyor (oyun tarafı tamam) |
+| 14 | 21–27 Ara | ✅ Paketlenmiş sürüm (.exe); temiz bilgisayarda kurulum denemesi; ✅ final ekran görüntüleri | 60–90 sn gösterim videosu (oyun + dökülen mama) | Final paketi hazır | Sürüyor |
 | 15–16 | 28 Ara–8 Oca | README ve formun son hali, katkı ve YZ beyanları, `v1.0` sürüm etiketi | Sunum provası; donanımın sunuma hazırlanması | Final teslim ve sunum | Yapılacak |
 
 **Risk:** Gerçek kapla çalışan döngü 11. haftaya yetişmezse sunumda simülasyon modu ve önceden çekilmiş cihaz videosu kullanılır.
@@ -248,6 +271,9 @@ Aşağıdaki görüntüler simülasyon modunda, bir porsiyonluk tam döngüyü b
 | ![Hazır](Docs/Screenshots/3_hazir.jpg) | ![Mama döküldü](Docs/Screenshots/4_mama_dokuldu.jpg) |
 | **3. Hazır:** 10 puana ulaşınca ilerleme çubuğu yeşile döner ve “Hazır! [F] ile 1 porsiyon dök” yazar. | **4. Mama döküldü:** [F] sonrası puan düşer, “Gönderilen” sayacı artar. Gerçek cihazda bu anda servo kapağı açar. |
 
+| ![Gönüllü ve park](Docs/Screenshots/5_gonullu_park.jpg) | ![Mama kabı](Docs/Screenshots/6_mama_kabi.png) |
+| **5. Gönüllü ve mahalle parkı:** Patili şapka ve mama çantalı gönüllü; mama noktasında bekleyen kedi ve köpekler oyuncuya döner. | **6. 3D baskı mama kabı:** Hazne, servo klapesi (açık), gövde ve kase. STL dosyaları `Hardware/Enclosure/` altında. |
+
 **Görsel dil:** Koyu yarı saydam paneller üzerinde krem metin; turuncu = eylem ve ilerleme, yeşil = hazır / çevrimiçi, kırmızı = çevrimdışı / hata.
 
 **Testler:** Kullanıcı testi henüz yapılmadı (Üretim ve test aşaması, 16.11–13.12.2026). Plan: en az 3 hedef kullanıcı (K1, K2, K3) yönlendirme olmadan “Mama kabına bir porsiyon mama dök” görevini yapar; ilk porsiyona kadar geçen süre, takılınan adımlar ve arayüz mesajlarının doğru yorumlanması kaydedilir.
@@ -258,8 +284,10 @@ Aşağıdaki görüntüler simülasyon modunda, bir porsiyonluk tam döngüyü b
 |---|---|---|
 | Third Person şablonu, Starter Content | Epic Games | Unreal Engine EULA |
 | ESP32Servo kütüphanesi | Arduino Library Manager | LGPL-2.1 |
+| Gönüllü kıyafeti, park seti, hayvan modelleri | Ekip tarafından Blender betiğiyle üretildi (`Tools/blender/make_assets.py`) | Bu depo |
+| Mama kabı gövdesi (STL) | Ekip tarafından Blender'da tasarlandı (`Hardware/Enclosure/`) | Bu depo |
 
-**YZ kullanımı:** Claude Code (Anthropic) ile C++ oyun kodu, ESP32 firmware taslağı, README ve proje formu taslağı hazırlandı. Kod derlendi ve oyun içinde çalıştırılarak doğrulandı.
+**YZ kullanımı:** Claude Code (Anthropic) ile C++ oyun kodu, ESP32 firmware taslağı, Blender modelleme betikleri, Unreal editör betikleri, 3D baskı gövde modeli, README ve proje formu taslağı hazırlandı. Kod derlendi ve oyun içinde çalıştırılarak doğrulandı; modeller oyunda ve Blender'da görsel olarak kontrol edildi. Gövdedeki servo yuvası standart SG90/MG90S ölçülerine göre çizildi; gerçek servoyla ölçülerek doğrulanmalıdır.
 
 ## Lisans
 
