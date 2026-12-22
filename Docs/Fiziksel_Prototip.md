@@ -43,13 +43,15 @@ Parçalar `Hardware/Enclosure/` klasöründe. Kaynak dosya `PawsAndPlay_Feeder.b
 
 Önerilen ayar: PLA, 0,2 mm katman, %20 dolgu, destek gerekmez (hazne eğimi 41°).
 
-1. Hazneyi gövdenin üst tablasına oturtun; oluk tabladaki 30 mm'lik delikten aşağı iner.
+1. Hazneyi gövdenin üst tablasına oturtun; oluk tabladaki 31 mm'lik kare delikten aşağı iner (her yanda 0,5 mm boşluk).
 2. Servoyu tablanın altındaki yuvaya **mili aşağı bakacak şekilde** aşağıdan takın, iki vidayla sabitleyin. Kablo yuvanın yanındaki yarıktan çıkar.
 3. Servo kolunu mile takın, klapeyi kola vidalayın. Kapalıyken (0°) klape oluğu alttan kapatmalı; açıkken (90°) öne döner ve mama kaba düşer.
 4. ESP32'yi arka duvara çift taraflı bantla yapıştırın; USB kablosu arka duvardaki delikten çıkar.
 5. Kabı oluğun altına, önden yerleştirin.
 
-Servo yuvası SG90/MG90S standart ölçülerine göredir (gövde 22,8×12,2 mm, vida aralığı 27,8 mm). Basmadan önce kendi servonuzu kumpasla ölçün. Klape oluğa değmiyorsa ya da sürtüyorsa servo kolu ile klape arasına pul koyarak yüksekliği ayarlayın.
+Servo yuvası SG90/MG90S standart ölçülerine göredir (gövde 22,8×12,2 mm, vida aralığı 27,8 mm). Basmadan önce kendi servonuzu kumpasla ölçün. Klape, servo kolu için mil ucunun 2 mm altında, oluğun 3 mm altında durur. Klape oluğa değmiyorsa ya da sürtüyorsa servo kolu ile klape arasına pul koyarak yüksekliği ayarlayın.
+
+Baskı boşlukları: kapak dudağı 83,6 mm, hazne iç ağzı 84,5 mm (her yanda ~0,45 mm). Servonun kulakçık alt yüzünden gövde dibine kadar olan ölçü **17 mm'den az** olmalıdır; fazlaysa servo üst tablaya dayanır.
 
 ### 3b. Şişeyle basit düzen (yazıcı yoksa)
 
