@@ -41,7 +41,17 @@ Parçalar `Hardware/Enclosure/` klasöründe. Kaynak dosya `PawsAndPlay_Feeder.b
 | `Klape_Flap.stl` | Servo koluna vidalanan klape | 52×32×3 | Düz |
 | `Kase_Bowl.stl` | Mama kabı | Ø80×30 | Dik |
 
-Önerilen ayar: PLA, 0,2 mm katman, %20 dolgu, destek gerekmez (hazne eğimi 41°).
+Önerilen ayar: PLA, 0,2 mm katman, %20 dolgu, 3 duvar, destek gerekmez (hazne eğimi 41°).
+
+Baskı üç tablaya bölünür:
+
+| Tabla | Parçalar | Not |
+|---|---|---|
+| 1 | Kapak, klape, kase | Ek ayar gerekmez |
+| 2 | Gövde | USB deliği ve servo yuvasındaki kısa köprüler (en çok 16 mm) desteksiz çıkar |
+| 3 | Hazne | **5–8 mm brim açın**: parça 116 mm yüksek, tablaya temas alanı ise yaklaşık 3 cm² |
+
+Önce gövdeyi basıp servoyu yuvasında deneyin. Servo oturmazsa yalnızca gövdenin yeniden basılması gerekir.
 
 1. Hazneyi gövdenin üst tablasına oturtun; oluk tabladaki 31 mm'lik kare delikten aşağı iner (her yanda 0,5 mm boşluk).
 2. Servoyu tablanın altındaki yuvaya **mili aşağı bakacak şekilde** aşağıdan takın, iki vidayla sabitleyin. Kablo yuvanın yanındaki yarıktan çıkar.
