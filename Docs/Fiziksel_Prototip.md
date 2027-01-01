@@ -38,7 +38,7 @@ Parçalar `Hardware/Enclosure/` klasöründe. Kaynak dosya `PawsAndPlay_Feeder.b
 | `Govde_Stand.stl` | Gövde: üst tabla, yan/arka duvar, servo yuvası | 110×110×95 | Tabla tabanda (ters) |
 | `Hazne_Hopper.stl` | Huni şeklinde hazne ve oluk | 90×90×116 | Dik, oluk tabanda |
 | `Kapak_Lid.stl` | Hazne kapağı | 94×94×10,5 | Düz yüz tabanda |
-| `Klape_Flap.stl` | Servo koluna vidalanan klape | 52×32×3 | Düz |
+| `Klape_Flap.stl` | Servo koluna vidalanan klape | 52×32×1 | Düz |
 | `Kase_Bowl.stl` | Mama kabı | Ø80×30 | Dik |
 
 Önerilen ayar: PLA, 0,2 mm katman, %20 dolgu, 3 duvar, destek gerekmez (hazne eğimi 41°).
@@ -62,6 +62,8 @@ Baskı üç tablaya bölünür:
 Servo yuvası SG90/MG90S standart ölçülerine göredir (gövde 22,8×12,2 mm, vida aralığı 27,8 mm). Basmadan önce kendi servonuzu kumpasla ölçün. Klape, servo kolu için mil ucunun 2 mm altında, oluğun 3 mm altında durur. Klape oluğa değmiyorsa ya da sürtüyorsa servo kolu ile klape arasına pul koyarak yüksekliği ayarlayın.
 
 Baskı boşlukları: kapak dudağı 83,6 mm, hazne iç ağzı 84,5 mm (her yanda ~0,45 mm). Servonun kulakçık alt yüzünden gövde dibine kadar olan ölçü **17 mm'den az** olmalıdır; fazlaysa servo üst tablaya dayanır.
+
+Vida delikleri: servo sabitleme Ø2,1 mm (2 mm sac vidası dişini kendi açar), klape–servo kolu 2,3 mm genişliğinde yarık (merkezden 5–15 mm; vida koldaki deliğe göre kaydırılır, vida başı 2,3 mm'den geniş olmalı), klape ortası Ø4,5 mm (servo mil vidasının başı için). Eski baskıda delikler darsa servo deliklerini 2 mm, eski klapedeki iki deliği 2,3–2,5 mm matkapla elle genişletin.
 
 ### 3b. Şişeyle basit düzen (yazıcı yoksa)
 
