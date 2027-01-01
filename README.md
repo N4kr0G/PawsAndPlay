@@ -143,8 +143,8 @@ Engine\Build\BatchFiles\Build.bat PawsAndPlayEditor Win64 Development -Project="
 
 ```ini
 [/Script/PawsAndPlay.PawsGameMode]
-; ya da IP ile: FeederUrl=http://192.168.1.50
-FeederUrl=http://paws-feeder.local
+; ya da IP ile: FeederUrl="http://192.168.1.50"
+FeederUrl="http://paws-feeder.local"
 FeederKey=secrets.h içindeki FEEDER_KEY
 ```
 
@@ -166,7 +166,7 @@ python Tools/mock_feeder.py --key test --cooldown-left 40    # 40 sn beklemede
 python Tools/mock_feeder.py --key test --today 20            # günlük limit dolu
 ```
 
-`Game.ini` içinde `FeederUrl=http://127.0.0.1:8099` ve `FeederKey=test` yazın. Sunucu kapalıyken oyun **ÇEVRİMDIŞI** gösterir.
+`Game.ini` içinde `FeederUrl="http://127.0.0.1:8099"` ve `FeederKey=test` yazın. Sunucu kapalıyken oyun **ÇEVRİMDIŞI** gösterir.
 
 Test için komut satırı seçenekleri: `-skipmenu` menüyü atlar, `-shotafter=N` N saniye sonra arayüzle birlikte ekran görüntüsü alır (`Saved/Screenshots`), `-demofeed=N` N saniye sonra bir porsiyonluk puan verip **[F]**'ye basar.
 

@@ -8,7 +8,7 @@ Usage:
   python Tools/mock_feeder.py [--port 8099] [--key test] [--cooldown 60] [--max 20] [--today 0] [--cooldown-left 0]
 Then in Saved/Config/Windows/Game.ini (not committed):
   [/Script/PawsAndPlay.PawsGameMode]
-  FeederUrl=http://127.0.0.1:8099
+  FeederUrl="http://127.0.0.1:8099"
   FeederKey=test
 """
 import argparse

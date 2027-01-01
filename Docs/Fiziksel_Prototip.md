@@ -110,11 +110,27 @@ Ayarı şu dosyaya yazın (dosya yoksa oluşturun):
 
 ```ini
 [/Script/PawsAndPlay.PawsGameMode]
-FeederUrl=http://paws-feeder.local
+FeederUrl="http://paws-feeder.local"
 FeederKey=<secrets.h içindeki FEEDER_KEY>
 ```
 
-`.local` adı çözülmezse `FeederUrl=http://<seri monitördeki IP>` yazın. Laptop ve ESP32 **aynı Wi-Fi**'da olmalı.
+Adresin tırnakları şarttır: Unreal, tırnaksız `//` işaretini yorum sayar ve oyun **ÇEVRİMDIŞI** kalır. `.local` adı çözülmezse `FeederUrl="http://<seri monitördeki IP>"` yazın. Laptop ve ESP32 **aynı Wi-Fi**'da olmalı.
+
+### 6a. Yedek: Arduino Uno ile, USB üzerinden
+
+ESP32 yoksa Wi-Fi'sız bir Arduino Uno/Nano (ATmega328P) da kullanılabilir. Laptoptaki `Tools/arduino_bridge.py`, oyuna ESP32 ile aynı HTTP API'yi sunar ve istekleri USB'den Arduino'ya iletir; bekleme ve günlük limit yine kartta uygulanır.
+
+1. USB takılı değilken servoyu bağlayın: kahverengi → `GND`, kırmızı → `5V`, turuncu → `~9`. Tek bir küçük servo (SG90) için ayrı adaptör gerekmedi.
+2. Kodu yükleyin (`COM8` yerine kendi portunuz) ve laptopa `pyserial` kurun:
+   ```powershell
+   arduino-cli core install arduino:avr
+   arduino-cli compile --fqbn arduino:avr:uno Hardware/ArduinoFeeder
+   arduino-cli upload  --fqbn arduino:avr:uno -p COM8 Hardware/ArduinoFeeder
+   python -m pip install pyserial
+   ```
+3. `Tools/sunum_baslat.bat` ayarı yazar, köprüyü ve paketlenmiş oyunu açar. `Tools/sunum_simulasyon.bat` oyunu makine olmadan açar.
+
+Kart her yeniden bağlandığında porsiyon sayacı ve bekleme süresi sıfırlanır.
 
 ## 7. Sunum Kontrol Listesi
 

@@ -32,7 +32,7 @@ Commit atarken: `git add <dosyalar>` → `git kaan-commit -m "mesaj"` → `git p
 
 ## 4. Oyunla uçtan uca deneme
 
-1. `Saved/Config/WindowsEditor/Game.ini` dosyasına `[/Script/PawsAndPlay.PawsGameMode]` başlığı altında `FeederUrl=http://<ip>` ve `FeederKey=<anahtar>` yaz.
+1. `Saved/Config/WindowsEditor/Game.ini` dosyasına `[/Script/PawsAndPlay.PawsGameMode]` başlığı altında `FeederUrl="http://<ip>"` ve `FeederKey=<anahtar>` yaz.
 2. Oyunda sağ üstte cihaz çevrimiçi görünmeli; 10 puanla [F] → servo açılmalı.
 3. ESP32'nin fişini çek → oyunda kırmızı “ÇEVRİMDIŞI”, puan harcanmamalı.
 4. Sonucu ve varsa sorunları yol haritasına yaz; mümkünse kısa video çek (final için).
