@@ -132,4 +132,4 @@ FeederKey=<secrets.h içindeki FEEDER_KEY>
 | Oyunda ÇEVRİMDIŞI | Aynı ağda mı? `.local` yerine IP deneyin; okul ağı cihazlar arası trafiği engelliyorsa telefondan hotspot açın |
 | "Cihaz anahtarı hatalı" | `FeederKey` ile `FEEDER_KEY` birebir aynı olmalı |
 | Servo titriyor / ESP32 yeniden başlıyor | Servoya ayrı 5 V verin, GND'leri birleştirin |
-| Çok / az mama | `OPEN_MS` değerini değiştirin (400–800 ms arası deneyin) |
+| Çok / az mama | `OPEN_MS` değerini değiştirin (şu an 2000 ms, en çok 4000). `Hardware/ServoAyar` koduyla Serial Monitor'den `s1500`, `t` yazarak canlı deneyebilirsiniz |

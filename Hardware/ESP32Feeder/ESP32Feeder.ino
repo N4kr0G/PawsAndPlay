@@ -14,9 +14,9 @@
 
 const char* MDNS_NAME = "paws-feeder";           // ag adi: http://paws-feeder.local
 const int SERVO_PIN = 13;
-const int CLOSED_ANGLE = 0;
-const int OPEN_ANGLE = 90;
-const unsigned long OPEN_MS = 600;               // kalibre edin: 1 porsiyonun gram miktarini belirler
+const int CLOSED_ANGLE = 10;                     // acilar ve sure ServoAyar.ino ile bulunur
+const int OPEN_ANGLE = 100;
+const unsigned long OPEN_MS = 2000;              // kalibre edin: 1 porsiyonun gram miktarini belirler. 4000'i asmayin: oyun /status cevabini 5 sn bekler
 const unsigned long COOLDOWN_MS = 60UL * 1000;   // iki porsiyon arasi en az bekleme
 const int MAX_PER_DAY = 20;                      // gunluk ust sinir
 const unsigned long DAY_MS = 24UL * 60 * 60 * 1000;
