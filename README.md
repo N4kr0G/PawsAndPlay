@@ -3,14 +3,16 @@
 Oyun oynayarak uzaktaki gerçek bir otomatik mama kabından sokak hayvanlarına mama döken Unreal Engine 5 prototipi.
 
 > **Proje durumu:** Final teslim hazırlığı (v1.0 adayı)  
-> **Hedef platform:** Windows PC + ESP32 tabanlı mama kabı  
+> **Hedef platform:** Windows PC + Arduino Uno mama kabı (USB); ESP32 (Wi-Fi) yazılımı da depoda  
 > **Motor:** Unreal Engine 5.4 (C++)
 
 ---
 
 ## Genel Bakış
 
-Paws & Play, kısa bir oyun oturumunu gerçek dünyada görülebilir bir sonuca bağlar. Oyuncu sahnede mama taneleri toplayarak veya reklam izleyerek **Mama Puanı** kazanır. Yeterli puana ulaşınca **[F] Mama dök** der; oyun Wi-Fi üzerinden ESP32'ye istek gönderir, servo kapağı açar ve bir porsiyon mama kaba düşer.
+Paws & Play, kısa bir oyun oturumunu gerçek dünyada görülebilir bir sonuca bağlar. Oyuncu sahnede mama taneleri toplayarak veya reklam izleyerek **Mama Puanı** kazanır. Yeterli puana ulaşınca **[F] Mama dök** der; oyun mama makinesine istek gönderir, servo klapeyi açar ve bir porsiyon mama kaba düşer.
+
+Makine şu an laptopa USB ile bağlı bir **Arduino Uno** ile çalışıyor. İlk tasarımdaki ESP32 kartı Wi-Fi'a bağlandıktan sonra montaj sırasında arızalandı; oyunun kodu değişmeden Arduino'ya geçildi.
 
 Cihazın durumu (bugünkü porsiyon sayısı, bekleme süresi, çevrimiçi/çevrimdışı) oyuna geri gelir ve oyuncunun mama dökme imkânını belirler.
 
@@ -20,8 +22,8 @@ Cihazın durumu (bugünkü porsiyon sayısı, bekleme süresi, çevrimiçi/çevr
 
 | Üye | GitHub | Rol |
 |---|---|---|
-| Gürkan Lale | [@N4kr0G](https://github.com/N4kr0G) | Oyun programlama: C++ oyun döngüsü, arayüz, cihaz HTTP istemcisi |
-| Kaan Efe Çolakoğlu | [@kaanefecolakoglu7-lab](https://github.com/kaanefecolakoglu7-lab) | Donanım: ESP32 firmware, servo bağlantısı, cihaz limitleri |
+| Gürkan Lale | [@N4kr0G](https://github.com/N4kr0G) | Oyun programlama: C++ oyun döngüsü, arayüz, cihaz HTTP istemcisi; mama makinesinin baskısı, montajı ve Arduino/USB bağlantısı |
+| Kaan Efe Çolakoğlu | [@kaanefecolakoglu7-lab](https://github.com/kaanefecolakoglu7-lab) | Donanım: ESP32 firmware ve cihaz limitleri; montaj ve servo ayarı sırasında uzaktan araştırma desteği |
 
 ## Amaç ve Hedefler
 
@@ -50,9 +52,11 @@ Cihazın durumu (bugünkü porsiyon sayısı, bekleme süresi, çevrimiçi/çevr
 **Veri akışı**
 
 ```text
-UE5 oyun ──POST /feed (X-Feeder-Key)──▶ ESP32 ──▶ servo kapak ──▶ mama kabı
+UE5 oyun ──POST /feed (X-Feeder-Key)──▶ arduino_bridge.py ──USB──▶ Arduino Uno ──▶ servo klape ──▶ mama kabı
         ◀──GET /status (10 sn'de bir)── {"portionsToday","maxPerDay","cooldownLeft"}
 ```
+
+`arduino_bridge.py` laptopta çalışır ve oyuna ESP32 ile aynı HTTP API'yi sunar. ESP32 kullanıldığında oyun aynı istekleri Wi-Fi üzerinden doğrudan karta gönderir.
 
 **Veri yokken:** `FeederUrl` boşsa oyun **SİMÜLASYON** modunda çalışır (donanımsız demo). URL girili ama cihaz yanıt vermiyorsa arayüzde kırmızı “ÇEVRİMDIŞI” görünür ve puan harcanmaz.
 
@@ -66,11 +70,13 @@ Proje adım adım geliştiriliyor. Aşağıdaki tablo şu anki durumu gösterir.
 | Arayüz (HUD) | Puan, ilerleme çubuğu, cihaz durumu, reklam ekranı | Tamamlandı |
 | Başlangıç menüsü | Oyna / Nasıl Oynanır / Çıkış; oyun menü kapanana kadar duraklatılır | Tamamlandı |
 | Simülasyon modu | Donanım olmadan oynanabilir demo | Tamamlandı |
-| ESP32 firmware | `/status` ve `/feed` uçları, bekleme ve günlük limit | Tamamlandı |
+| Arduino Uno yazılımı ve USB köprüsü | `/status` ve `/feed` uçları, bekleme ve günlük limit (limitler kartta) | Tamamlandı |
+| ESP32 firmware | Aynı uçlar, Wi-Fi üzerinden | Yazıldı; kart Wi-Fi'a bağlandı, uçlar denenemeden arızalandı |
 | Gönüllü karakter ve park | Blender'da üretilen kıyafet, park seti, kedi ve köpekler | Tamamlandı |
 | Paketlenmiş sürüm | Windows Shipping `.exe` (simülasyon modunda çalışır) | Tamamlandı |
-| 3D baskı gövde | Hazne, kapak, servo klapesi, gövde ve kase (STL) | Tasarlandı, basılacak |
-| Donanım montajı | Kap, servo ve porsiyon kalibrasyonu | Sürüyor |
+| 3D baskı gövde | Hazne, kapak, servo klapesi, gövde ve kase (STL) | Basıldı |
+| Donanım montajı | Kap, servo ve klape; oyundan [F] ile gerçek mama dökülüyor | Tamamlandı |
+| Porsiyon kalibrasyonu | Klape 2 sn açık kalıyor; dökülen miktar henüz tartılmadı | Sürüyor |
 | Kullanıcı testi | En az 3 kullanıcı ile test ve düzeltmeler | Planlandı |
 | Gerçek reklam | Simüle reklam yerine reklam SDK'sı | Planlandı |
 | Uzak erişim | Farklı ağlardan cihaza bağlanma | Planlandı |
@@ -81,9 +87,11 @@ Proje adım adım geliştiriliyor. Aşağıdaki tablo şu anki durumu gösterir.
 |---|---|
 | [Unreal Engine 5.4](https://www.unrealengine.com/) | Oyun motoru |
 | C++ | Oyun mantığı, arayüz ve HTTP istemcisi |
-| ESP32 DevKit (Arduino) | Mama kabındaki Wi-Fi HTTP sunucusu |
+| Arduino Uno (ATmega328P) | Servoyu sürer, bekleme ve günlük limiti uygular |
+| Python 3 + pyserial | Oyun ile Arduino arasındaki USB köprüsü |
+| ESP32 DevKit | Wi-Fi'lı sürüm: karttaki HTTP sunucusu |
 | SG90 / MG90S servo | Mama kapağını açıp kapatma |
-| ESP32Servo kütüphanesi | Servo kontrolü |
+| ESP32Servo kütüphanesi | ESP32 sürümünde servo kontrolü |
 | Blender 5.3 + Python | Karakter kıyafeti, park seti ve mama kabı gövdesinin betikle modellenmesi |
 | 3D yazıcı (PLA) | Mama kabı gövdesinin basılması |
 
@@ -94,7 +102,7 @@ Proje adım adım geliştiriliyor. Aşağıdaki tablo şu anki durumu gösterir.
 - Unreal Engine **5.4**
 - Visual Studio 2022 (veya Build Tools), “C++ ile masaüstü geliştirme” iş yükü
 - Git
-- Donanım için (isteğe bağlı): ESP32 DevKit, SG90/MG90S servo, mama haznesi ve 5 V güç, Arduino IDE
+- Donanım için (isteğe bağlı): Arduino Uno ve USB kablosu (ya da ESP32 DevKit), SG90/MG90S servo, 3D baskı mama haznesi, Arduino IDE veya `arduino-cli`, Python 3 ve `pyserial`
 
 ### Depoyu Klonlama
 
@@ -105,7 +113,7 @@ cd PawsAndPlay
 
 ### Hazır Sürümü Çalıştırma
 
-Derleme gerekmez: paketlenmiş klasördeki `PawsAndPlay.exe` dosyasını açın. Oyun varsayılan olarak **SİMÜLASYON** modunda başlar. Cihaza bağlamak için [Oyunu Cihaza Bağlama](#oyunu-cihaza-bağlama) bölümündeki ayarı `Saved/Config/Windows/Game.ini` dosyasına yazın.
+Derleme gerekmez: paketlenmiş klasördeki `PawsAndPlay.exe` dosyasını açın. Oyun varsayılan olarak **SİMÜLASYON** modunda başlar. Arduino'lu makineyle açmak için `Tools/sunum_baslat.bat`, makinesiz açmak için `Tools/sunum_simulasyon.bat` kullanılabilir; ikisi de oyunu `Belgeler\PawsAndPlay_Build\Windows` klasöründe arar. Ayarı elle yapmak için [Oyunu Cihaza Bağlama](#oyunu-cihaza-bağlama) bölümündeki ayarı `Saved/Config/Windows/Game.ini` dosyasına yazın.
 
 Paketi yeniden üretmek için:
 
@@ -127,15 +135,22 @@ Komut satırından derlemek için:
 Engine\Build\BatchFiles\Build.bat PawsAndPlayEditor Win64 Development -Project="<yol>\PawsAndPlay.uproject"
 ```
 
-### Donanımı Kurma (ESP32)
+### Donanımı Kurma (Arduino Uno, USB)
 
 > Malzeme listesi, montaj, yükleme ve sunum kontrol listesi dahil adım adım rehber: [Docs/Fiziksel_Prototip.md](Docs/Fiziksel_Prototip.md)
+
+1. USB takılı değilken servoyu bağlayın: turuncu → **~9**, kırmızı → **5V**, kahverengi → **GND**.
+2. `Hardware/ArduinoFeeder/ArduinoFeeder.ino` kodunu karta yükleyin (kart: *Arduino Uno*).
+3. Laptopa `pyserial` kurun: `python -m pip install pyserial`
+4. `Tools/sunum_baslat.bat` dosyasını açın. Köprü penceresi açık kaldığı sürece oyun makineyi **ÇEVRİMİÇİ** görür.
+
+### Donanımı Kurma (ESP32, Wi-Fi)
 
 1. Servo sinyal → **GPIO13**, servo VCC → 5 V, GND → GND (ESP32 ile ortak).
 2. `Hardware/ESP32Feeder/secrets.example.h` dosyasını `secrets.h` olarak kopyalayıp Wi-Fi bilgilerini ve anahtarı yazın.
 3. Arduino IDE'de *ESP32Servo* kütüphanesini kurun ve `ESP32Feeder.ino`'yu yükleyin.
 4. Seri monitörde cihazın IP adresini görün. Aynı ağda `http://paws-feeder.local` adı da çalışır (mDNS).
-5. `OPEN_MS` değerini kalibre edin (bir porsiyonun miktarı buna bağlıdır).
+5. `OPEN_MS` değerini kalibre edin (bir porsiyonun miktarı buna bağlıdır; şu an 2000 ms).
 
 ### Oyunu Cihaza Bağlama
 
@@ -143,14 +158,15 @@ Engine\Build\BatchFiles\Build.bat PawsAndPlayEditor Win64 Development -Project="
 
 ```ini
 [/Script/PawsAndPlay.PawsGameMode]
-; ya da IP ile: FeederUrl="http://192.168.1.50"
-FeederUrl="http://paws-feeder.local"
-FeederKey=secrets.h içindeki FEEDER_KEY
+; Arduino + USB köprüsü (sunum_baslat.bat bunu kendisi yazar)
+FeederUrl="http://127.0.0.1:8099"
+FeederKey=test
+; ESP32: FeederUrl="http://paws-feeder.local" ya da "http://<ip>", FeederKey=secrets.h içindeki FEEDER_KEY
 ```
 
 > **Not:** Bu dosya depoya girmez; anahtar ve IP depoda tutulmaz.
 
-Cihazı test etmek için tarayıcıdan `http://<ip>/status` açın. Mama dökme:
+Cihazı test etmek için tarayıcıdan `http://<ip>/status` açın (Arduino'da `http://127.0.0.1:8099/status`). Mama dökme:
 
 ```bash
 curl -X POST -H "X-Feeder-Key: <anahtar>" http://<ip>/feed
@@ -162,7 +178,7 @@ curl -X POST -H "X-Feeder-Key: <anahtar>" http://<ip>/feed
 
 ```bash
 python Tools/mock_feeder.py --key test                       # hazır kap
-python Tools/mock_feeder.py --key test --cooldown-left 40    # 40 sn beklemede
+python Tools/mock_feeder.py --key test --cooldown-left 10    # 10 sn beklemede
 python Tools/mock_feeder.py --key test --today 20            # günlük limit dolu
 ```
 
@@ -188,9 +204,12 @@ UnrealEditor-Cmd.exe PawsAndPlay.uproject -run=pythonscript -script="<yol>/Tools
 PawsAndPlay/
 ├── Config/                  # Oyun ayarları (puan, porsiyon, reklam)
 ├── Content/                 # Harita, karakter ve materyaller
-├── Docs/                    # Proje formu, fiziksel prototip rehberi, final teslim listesi, ekran görüntüleri
+├── Docs/                    # Proje formu, fiziksel prototip rehberi, final teslim listesi, sunum metni, ekran görüntüleri
 ├── Hardware/
-│   ├── ESP32Feeder/         # ESP32 firmware'i
+│   ├── ArduinoFeeder/       # Arduino Uno yazılımı (USB)
+│   ├── ESP32Feeder/         # ESP32 firmware'i (Wi-Fi)
+│   ├── ServoTest/           # Servo deneme kodu (ESP32)
+│   ├── ServoAyar/           # Klape açısı ve süresini Serial Monitor'den ayarlama (ESP32)
 │   └── Enclosure/           # 3D baskı mama kabı (STL + Blender dosyası)
 ├── Source/
 │   └── PawsAndPlay/
@@ -205,6 +224,9 @@ PawsAndPlay/
 ├── Tools/
 │   ├── blender/make_assets.py # Gönüllü kıyafeti, park seti ve hayvan modelleri (Blender)
 │   ├── import_art.py        # FBX'leri Unreal'a aktarır, materyalleri kurar
+│   ├── arduino_bridge.py    # Oyun ile Arduino arasındaki USB köprüsü
+│   ├── sunum_baslat.bat     # Köprüyü ve oyunu makineyle açar
+│   ├── sunum_simulasyon.bat # Oyunu makinesiz, simülasyon modunda açar
 │   ├── mock_feeder.py       # Donanımsız test için sahte mama kabı
 │   └── dress_scene.py       # Haritanın renk, ışık ve dekorunu kuran editör betiği
 ├── PawsAndPlay.uproject
@@ -220,8 +242,10 @@ PawsAndPlay/
 - [x] Mahalle parkı teması, gönüllü karakter ve hayvan modelleri (Blender).
 - [x] Paketlenmiş Windows sürümü (`.exe`).
 - [x] 3D baskı mama kabı gövdesi tasarımı (STL).
-- [ ] Gövdenin basılması, servo montajı ve porsiyon kalibrasyonu.
-- [ ] Gerçek cihazla uçtan uca deneme.
+- [x] Gövdenin basılması, servo montajı, klape açısı ve açık kalma süresi.
+- [x] Gerçek cihazla uçtan uca deneme (Arduino Uno, USB; 02.01.2027).
+- [ ] Porsiyonun tartılarak kalibre edilmesi.
+- [ ] Yeni bir ESP32 ile Wi-Fi bağlantısına dönüş.
 - [ ] En az 3 kullanıcı ile test ve düzeltmeler.
 - [ ] Tanıtım videosu, formun son hali ve `v1.0` etiketi.
 
@@ -234,31 +258,34 @@ Donanım görevlerinin adım adım listesi: [Docs/Kaan_Gorevleri.md](Docs/Kaan_G
 | Araştırma | Gürkan, Kaan | Tamamlandı |
 | Tasarım | Gürkan, Kaan | Tamamlandı |
 | İlk prototip | Gürkan (oyun), Kaan (donanım) | Tamamlandı (ara değerlendirme: `12ddd1b`) |
-| Üretim ve test | Kaan (donanım), Gürkan (oyun) | Sürüyor |
+| Üretim ve test | Gürkan (oyun, montaj, Arduino), Kaan (ESP32 firmware, araştırma desteği) | Sürüyor (kullanıcı testi yapılmadı) |
 | Final | Gürkan, Kaan | Sürüyor |
 
 ### Finale Kadar Haftalık Plan
 
 Her hafta iki üyenin her biri kendi hesabıyla en az 2 anlamlı commit gönderir.
 
+Gürkan ve Kaan sütunları baştaki planı, son sütun gerçekleşen durumu gösterir. Baskı, montaj ve Arduino bağlantısını Gürkan yaptı; Kaan bu sırada sesli görüşmeyle araştırma desteği verdi.
+
 | Hafta | Tarih | Gürkan (oyun) | Kaan (donanım) | Hafta sonu çıktısı | Durum |
 |---|---|---|---|---|---|
-| 9 | 16–22 Kas | ✅ Puanların kaydedilmesi; ✅ mama tanesi toplama sesi ve efekti | ESP32'yi ağa bağlayıp `/status` ve `/feed` testi; servo bağlantı şeması | Kart gerçek ağda çalışıyor | Sürüyor (oyun tarafı tamam) |
-| 10 | 23–29 Kas | ✅ Başlangıç menüsü ve “nasıl oynanır” ekranı; arayüz okunabilirlik düzeltmeleri | Porsiyon kalibrasyonu (`OPEN_MS`); kap ve kapak montajı | Kap tek porsiyon döküyor | Sürüyor (menü tamam) |
-| 11 | 30 Kas–6 Ara | Oyunu gerçek cihaza bağlama; ✅ çevrimdışı ve bekleme mesajlarını iyileştirme (sahte cihazla test edildi) | Uçtan uca deneme (oyun → servo); çevrimdışı senaryosu testi | Tam döngü gerçek kapla çalışıyor | Sürüyor (mesajlar tamam) |
+| 9 | 16–22 Kas | ✅ Puanların kaydedilmesi; ✅ mama tanesi toplama sesi ve efekti | ESP32'yi ağa bağlayıp `/status` ve `/feed` testi; servo bağlantı şeması | Kart gerçek ağda çalışıyor | Oyun tarafı tamam. ESP32 01.01'de Wi-Fi'a bağlandı, uçlar denenemeden arızalandı |
+| 10 | 23–29 Kas | ✅ Başlangıç menüsü ve “nasıl oynanır” ekranı; arayüz okunabilirlik düzeltmeleri | Porsiyon kalibrasyonu (`OPEN_MS`); kap ve kapak montajı | Kap tek porsiyon döküyor | Menü ve montaj tamam; porsiyon tartılmadı |
+| 11 | 30 Kas–6 Ara | Oyunu gerçek cihaza bağlama; ✅ çevrimdışı ve bekleme mesajlarını iyileştirme (sahte cihazla test edildi) | Uçtan uca deneme (oyun → servo); çevrimdışı senaryosu testi | Tam döngü gerçek kapla çalışıyor | Tamam (02.01, Arduino Uno ve USB ile); çevrimdışı senaryosu yalnız sahte cihazla denendi |
 | 12 | 7–13 Ara | Kullanıcı testi (K1–K3): süre, takılma noktaları; bulguları README'ye yazma | Test sırasında donanım gözlemi; mama sıkışması vb. düzeltmeler | Test bulguları kayıtlı | Yapılacak |
-| 13 | 14–20 Ara | Test bulgularına göre düzeltmeler; ✅ sahne (mahalle mama noktası teması) ve ✅ mama tanesi görsel iyileştirmesi; ✅ “Mama döküldü” ekranı ve büyütülmüş arayüz yazıları; ✅ gönüllü karakter ve park seti | Donanım düzeltmeleri; ✅ 3D baskı gövde tasarımı; kabın son hali ve fotoğrafları | Düzeltmeler tamamlandı | Sürüyor (oyun tarafı tamam) |
-| 14 | 21–27 Ara | ✅ Paketlenmiş sürüm (.exe); temiz bilgisayarda kurulum denemesi; ✅ final ekran görüntüleri | 60–90 sn gösterim videosu (oyun + dökülen mama) | Final paketi hazır | Sürüyor |
-| 15–16 | 28 Ara–8 Oca | README ve formun son hali, katkı ve YZ beyanları, `v1.0` sürüm etiketi | Sunum provası; donanımın sunuma hazırlanması | Final teslim ve sunum | Yapılacak |
+| 13 | 14–20 Ara | Test bulgularına göre düzeltmeler; ✅ sahne (mahalle mama noktası teması) ve ✅ mama tanesi görsel iyileştirmesi; ✅ “Mama döküldü” ekranı ve büyütülmüş arayüz yazıları; ✅ gönüllü karakter ve park seti | Donanım düzeltmeleri; ✅ 3D baskı gövde tasarımı; kabın son hali ve fotoğrafları | Düzeltmeler tamamlandı | Oyun ve gövde tamam; makine fotoğrafları yapılacak |
+| 14 | 21–27 Ara | ✅ Paketlenmiş sürüm (.exe); temiz bilgisayarda kurulum denemesi; ✅ final ekran görüntüleri | 60–90 sn gösterim videosu (oyun + dökülen mama) | Final paketi hazır | Paket tamam; temiz bilgisayar denemesi ve video yapılacak |
+| 15–16 | 28 Ara–8 Oca | README ve formun son hali, katkı ve YZ beyanları, `v1.0` sürüm etiketi | Sunum provası; donanımın sunuma hazırlanması | Final teslim ve sunum | Sürüyor (sunum provası yapıldı) |
 
-**Risk:** Gerçek kapla çalışan döngü 11. haftaya yetişmezse sunumda simülasyon modu ve önceden çekilmiş cihaz videosu kullanılır.
+**Risk:** Makine sunum sırasında çalışmazsa oyun `Tools/sunum_simulasyon.bat` ile simülasyon modunda gösterilir.
 
 ## Bilinen Sınırlılıklar
 
 - Reklam **simüle** edilir (5 sn sayaç).
-- Oyun ve ESP32 **aynı ağda** olmalı. Gerçek uzak erişim için port yönlendirme, tünel veya aracı bir sunucu gerekir.
+- Makine şu an laptopa **USB kablosuyla** bağlı; oyun ve makine aynı yerde olmalı. ESP32 sürümünde de ikisi **aynı ağda** olmalı. Gerçek uzak erişim için port yönlendirme, tünel veya aracı bir sunucu gerekir.
 - Puanlar yalnızca bu bilgisayarda kaydedilir (`Saved/SaveGames/Paws.sav`); hesap veya bulut kaydı yoktur.
-- ESP32 günlük sayacı gece yarısı değil, açılıştan itibaren 24 saatte bir sıfırlanır.
+- Porsiyon miktarı tartılmadı; klape her seferinde 2 saniye açık kalır.
+- Günlük sayaç gece yarısı değil, açılıştan itibaren 24 saatte bir sıfırlanır. Arduino'da köprü her yeniden açıldığında da sıfırlanır.
 
 ## Görseller ve Testler
 
@@ -276,7 +303,16 @@ Aşağıdaki görüntüler simülasyon modunda, bir porsiyonluk tam döngüyü b
 
 **Görsel dil:** Koyu yarı saydam paneller üzerinde krem metin; turuncu = eylem ve ilerleme, yeşil = hazır / çevrimiçi, kırmızı = çevrimdışı / hata.
 
-**Testler:** Kullanıcı testi henüz yapılmadı (Üretim ve test aşaması, 16.11–13.12.2026). Plan: en az 3 hedef kullanıcı (K1, K2, K3) yönlendirme olmadan “Mama kabına bir porsiyon mama dök” görevini yapar; ilk porsiyona kadar geçen süre, takılınan adımlar ve arayüz mesajlarının doğru yorumlanması kaydedilir.
+**Donanım denemesi (02.01.2027, Arduino Uno + USB):**
+
+| Deneme | Sonuç |
+|---|---|
+| Paketlenmiş oyunda [F] | Oyun cihazı çevrimiçi gösterdi, klape açıldı, gerçek mama döküldü, sayaç arttı |
+| Hemen ikinci istek | Kart reddetti (429) |
+| 11 sn sonra durum | Bekleme süresi 0 |
+| Yanlış anahtar | Köprü reddetti (401) |
+
+**Kullanıcı testi:** Henüz yapılmadı. Plan: en az 3 hedef kullanıcı (K1, K2, K3) yönlendirme olmadan “Mama kabına bir porsiyon mama dök” görevini yapar; ilk porsiyona kadar geçen süre, takılınan adımlar ve arayüz mesajlarının doğru yorumlanması kaydedilir.
 
 ## Kaynaklar ve Beyanlar
 
@@ -284,10 +320,11 @@ Aşağıdaki görüntüler simülasyon modunda, bir porsiyonluk tam döngüyü b
 |---|---|---|
 | Third Person şablonu, Starter Content | Epic Games | Unreal Engine EULA |
 | ESP32Servo kütüphanesi | Arduino Library Manager | LGPL-2.1 |
+| pyserial | [PyPI](https://pypi.org/project/pyserial/) | BSD-3-Clause |
 | Gönüllü kıyafeti, park seti, hayvan modelleri | Ekip tarafından Blender betiğiyle üretildi (`Tools/blender/make_assets.py`) | Bu depo |
 | Mama kabı gövdesi (STL) | Ekip tarafından Blender'da tasarlandı (`Hardware/Enclosure/`) | Bu depo |
 
-**YZ kullanımı:** Claude Code (Anthropic) ile C++ oyun kodu, ESP32 firmware taslağı, Blender modelleme betikleri, Unreal editör betikleri, 3D baskı gövde modeli, README ve proje formu taslağı hazırlandı. Kod derlendi ve oyun içinde çalıştırılarak doğrulandı; modeller oyunda ve Blender'da görsel olarak kontrol edildi. Gövdedeki servo yuvası standart SG90/MG90S ölçülerine göre çizildi; gerçek servoyla ölçülerek doğrulanmalıdır.
+**YZ kullanımı:** Claude Code (Anthropic) ile C++ oyun kodu, ESP32 firmware taslağı, Arduino Uno yazılımı ve USB köprüsü, Blender modelleme betikleri, Unreal editör betikleri, 3D baskı gövde modeli, README, proje formu taslağı ve sunum metni hazırlandı. Kod derlendi ve oyun içinde çalıştırılarak doğrulandı; modeller oyunda ve Blender'da görsel olarak kontrol edildi. Gövdedeki servo yuvası standart SG90/MG90S ölçülerine göre çizildi; vida delikleri ve klape, ilk baskı gerçek servoyla denendikten sonra düzeltildi.
 
 ## Lisans
 
