@@ -99,7 +99,7 @@ Açı tersse `ESP32Feeder.ino` içinde `CLOSED_ANGLE` ve `OPEN_ANGLE` değerleri
   ```powershell
   curl.exe -X POST -H "X-Feeder-Key: <anahtar>" http://paws-feeder.local/feed
   ```
-  Servo açılıp kapanmalı. 60 sn dolmadan tekrar → 429.
+  Servo açılıp kapanmalı. 10 sn dolmadan tekrar → 429.
 
 ## 6. Oyunu Kaba Bağlama
 

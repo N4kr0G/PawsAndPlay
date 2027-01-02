@@ -45,7 +45,7 @@ Cihazın durumu (bugünkü porsiyon sayısı, bekleme süresi, çevrimiçi/çevr
 **Kurallar**
 
 - Puan yalnızca cihaz `200` döndüğünde düşülür; bağlantı hatası, bekleme veya limit durumunda puan korunur.
-- Cihaz porsiyonlar arasında 60 sn bekler ve günde en fazla 20 porsiyon döker. Oyun çok sayıda istek gönderse bile cihaz reddeder.
+- Cihaz porsiyonlar arasında 10 sn bekler ve günde en fazla 20 porsiyon döker. Oyun çok sayıda istek gönderse bile cihaz reddeder.
 
 **Veri akışı**
 

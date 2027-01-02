@@ -5,7 +5,7 @@ Same API as Hardware/ESP32Feeder/ESP32Feeder.ino:
   POST /feed   (X-Feeder-Key) -> 200 fed | 401 bad key | 429 cooldown / daily limit (200 and 429 carry the status JSON)
 
 Usage:
-  python Tools/mock_feeder.py [--port 8099] [--key test] [--cooldown 60] [--max 20] [--today 0] [--cooldown-left 0]
+  python Tools/mock_feeder.py [--port 8099] [--key test] [--cooldown 10] [--max 20] [--today 0] [--cooldown-left 0]
 Then in Saved/Config/Windows/Game.ini (not committed):
   [/Script/PawsAndPlay.PawsGameMode]
   FeederUrl="http://127.0.0.1:8099"
@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 parser = argparse.ArgumentParser()
 parser.add_argument("--port", type=int, default=8099)
 parser.add_argument("--key", default="test")
-parser.add_argument("--cooldown", type=int, default=60, help="seconds between portions")
+parser.add_argument("--cooldown", type=int, default=10, help="seconds between portions")
 parser.add_argument("--max", type=int, default=20, help="portions per day")
 parser.add_argument("--today", type=int, default=0, help="portions already dispensed today")
 parser.add_argument("--cooldown-left", type=int, default=0, help="start with this many seconds of cooldown remaining")

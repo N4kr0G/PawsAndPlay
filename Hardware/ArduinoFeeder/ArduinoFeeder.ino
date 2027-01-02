@@ -10,7 +10,7 @@ const int SERVO_PIN = 9;                         // degistirmeyin: Timer1'in don
 const int CLOSED_ANGLE = 10;                     // ESP32Feeder.ino ile ayni
 const int OPEN_ANGLE = 100;
 const unsigned long OPEN_MS = 2000;
-const unsigned long COOLDOWN_MS = 60UL * 1000;
+const unsigned long COOLDOWN_MS = 10UL * 1000;
 const int MAX_PER_DAY = 20;
 const unsigned long DAY_MS = 24UL * 60 * 60 * 1000;
 

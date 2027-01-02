@@ -69,7 +69,7 @@ Başarı ölçütü: ilk porsiyon 3 dakikanın altında olmalı.
 2. Oyunu aç, mama topla, reklam izle (1 dk).
 3. [F] ile mama dök; gerçek kapta klapenin açıldığını göster (1 dk).
 4. Cihazın kapatılması: oyunda “ÇEVRİMDIŞI” mesajı, puan korunur (30 sn).
-5. Limitler cihazda: 60 sn bekleme ve günlük 20 porsiyon (30 sn).
+5. Limitler cihazda: 10 sn bekleme ve günlük 20 porsiyon (30 sn).
 6. 3D gövde, Blender süreci ve soru-cevap (1,5 dk).
 
 ## 6. Sürüm Etiketi

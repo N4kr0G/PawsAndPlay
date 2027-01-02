@@ -9,7 +9,7 @@ Commit atarken: `git add <dosyalar>` → `git kaan-commit -m "mesaj"` → `git p
 2. Arduino IDE: *ESP32 by Espressif* kart paketi + *ESP32Servo* kütüphanesi → `ESP32Feeder.ino`'yu yükle.
 3. Seri monitör (115200 baud): `IP: ...` satırındaki adresi not al.
 4. Tarayıcıda `http://<ip>/status` → `portionsToday`, `maxPerDay`, `cooldownLeft` görünmeli.
-5. Yanlış anahtarla `/feed` → 401; doğru anahtarla → 200; 60 sn dolmadan tekrar → 429.
+5. Yanlış anahtarla `/feed` → 401; doğru anahtarla → 200; 10 sn dolmadan tekrar → 429.
 
 **Commit:** Deneme sonucunu README yol haritasına yaz — örn. “ESP32 uçlarını gerçek ağda dene ve sonuçları README'ye ekle”.
 
